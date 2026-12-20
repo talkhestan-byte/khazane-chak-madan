@@ -36,7 +36,7 @@
 
 1. فایل‌های مخزن را در یک پوشه موقت استخراج کنید؛ پوشه `data` را از بسته‌ای دیگر کپی نکنید.
 2. PowerShell را باز کنید و اسکریپت را با مسیر نصب اجرا کنید:
-   `powershell -ExecutionPolicy Bypass -File .\\safe_update.ps1 -InstallPath "D:\\KhazaneChakMadan"`
+   `powershell -ExecutionPolicy Bypass -File .\\safe_update.ps1 -InstallPath "D:\\KhazaneChakMadan"` (اگر مسیر دیتابیس در `.env` تنظیم نشده و خارج از `data/khezaneh.db` است، پارامتر `-DatabasePath` را هم بدهید.)
 3. اسکریپت ابتدا از دیتابیس فعال با SQLite Backup نسخه پشتیبان می‌گیرد و سپس فقط `app.py` و `static/index.html` را جایگزین می‌کند.
 4. پوشه `data`، دیتابیس، تصاویر چک، `.env` و کلید نشست هرگز توسط این اسکریپت کپی یا حذف نمی‌شوند.
 5. پس از به‌روزرسانی، سرویس را راه‌اندازی مجدد کنید و ورود کاربران، فهرست چک‌ها و مانده حساب مشتریان را بررسی کنید.
