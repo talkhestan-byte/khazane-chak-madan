@@ -94,6 +94,38 @@ class CheckSettlementLedgerTests(unittest.TestCase):
         self.assertIsNone(app.active_check_settlement(con, 9001))
         con.close()
 
+    def test_status_api_repeated_paid_return_cycles_balance_to_zero(self):
+        con = app.db()
+        cur = con.execute("""INSERT INTO customers(name,created_at,updated_at)
+            VALUES('چرخه آزمون','2026-12-01','2026-12-01')""")
+        con.commit()
+        check = con.execute("""INSERT INTO checks
+            (direction,sayad_id,amount,due_date,party_name,recipient_user,created_by,created_at,updated_at,check_type)
+            VALUES('incoming','9876543210987654',6400,'2026-12-30','چرخه آزمون','accounting','manager','2026-12-01','2026-12-01','normal')""")
+        check_id = check.lastrowid
+        con.commit()
+        con.close()
+
+        app.update_status(check_id, app.StatusIn(status="paid"), self.user | {"role": "manager"})
+        app.update_status(check_id, app.StatusIn(status="paid"), self.user | {"role": "manager"})
+        app.correct_final_status(check_id, app.StatusCorrectionIn(status="returned", reason="آزمون برگشت اول"), self.user | {"role": "manager"})
+        app.correct_final_status(check_id, app.StatusCorrectionIn(status="paid", reason="آزمون وصول دوم"), self.user | {"role": "manager"})
+        app.correct_final_status(check_id, app.StatusCorrectionIn(status="returned", reason="آزمون برگشت دوم"), self.user | {"role": "manager"})
+
+        con = app.db()
+        totals = con.execute("""SELECT
+            SUM(CASE WHEN entry_type='payment' THEN amount ELSE 0 END) AS payments,
+            SUM(CASE WHEN entry_type='charge' THEN amount ELSE 0 END) AS charges,
+            COUNT(*) AS entries
+            FROM account_entries WHERE settlement_for_check_id=? OR reversal_for_entry_id IN
+                (SELECT id FROM account_entries WHERE settlement_for_check_id=?)""",
+            (check_id, check_id)).fetchone()
+        self.assertEqual(totals["payments"], 12800)
+        self.assertEqual(totals["charges"], 12800)
+        self.assertEqual(totals["entries"], 4)
+        self.assertIsNone(app.active_check_settlement(con, check_id))
+        con.close()
+
     def test_permissions_are_grouped_and_user_management_is_manager_only(self):
         manager = {"username": "manager", "display_name": "مدیر معدن", "role": "manager"}
         catalog = app.permission_catalog(manager)
