@@ -51,14 +51,26 @@ class CheckSettlementLedgerTests(unittest.TestCase):
 
     def test_00_existing_rows_are_migrated_without_deletion(self):
         con = app.db()
+        cur = con.execute("""INSERT INTO checks
+            (direction,sayad_id,amount,due_date,party_name,recipient_user,created_by,created_at,updated_at,check_type)
+            VALUES('incoming','1234567890123456',2500,'2026-12-30','مشتری آزمون','accounting','accounting','2026-12-01','2026-12-01','normal')""")
+        check_id = cur.lastrowid
+        con.execute("""INSERT INTO account_entries
+            (customer_id,entry_type,amount,payment_method,description,entry_date,created_by,created_at)
+            VALUES(1,'payment',2500,'check','سند اصلاحی وصول چک 1234567890123456؛ دلیل: آزمون','2026-12-02','accounting','2026-12-02T10:00:00')""")
+        con.commit()
+        con.close()
+        app.init_db()
+        con = app.db()
         rows = con.execute("SELECT id,settlement_for_check_id,reversal_for_entry_id FROM account_entries ORDER BY id").fetchall()
         columns = {row[1] for row in con.execute("PRAGMA table_info(account_entries)")}
         con.close()
         self.assertIn("settlement_for_check_id", columns)
         self.assertIn("reversal_for_entry_id", columns)
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 3)
         self.assertEqual(rows[0]["settlement_for_check_id"], 77)
         self.assertEqual(rows[1]["reversal_for_entry_id"], rows[0]["id"])
+        self.assertEqual(rows[2]["settlement_for_check_id"], check_id)
 
     def test_repeated_paid_return_cycles_keep_balance_correct(self):
         con = app.db()
@@ -81,6 +93,20 @@ class CheckSettlementLedgerTests(unittest.TestCase):
         self.assertEqual(totals["reversals"], 10000)
         self.assertIsNone(app.active_check_settlement(con, 9001))
         con.close()
+
+    def test_permissions_are_grouped_and_user_management_is_manager_only(self):
+        manager = {"username": "manager", "display_name": "مدیر معدن", "role": "manager"}
+        catalog = app.permission_catalog(manager)
+        groups = {item["group"] for item in catalog}
+        self.assertIn("عملیات چک‌ها", groups)
+        self.assertIn("حساب و گردش مالی", groups)
+        with self.assertRaises(app.HTTPException) as raised:
+            app.set_user_permissions(
+                "accounting",
+                app.PermissionUpdate(permissions=["checks.view", "users.manage"]),
+                manager
+            )
+        self.assertEqual(raised.exception.status_code, 400)
 
     def test_duplicate_settlement_and_reversal_are_idempotent(self):
         con = app.db()
