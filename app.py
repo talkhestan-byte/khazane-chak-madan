@@ -16,7 +16,25 @@ DB_PATH = ROOT / os.getenv("DATABASE_PATH", "data/khezaneh.db")
 UPLOAD_DIR = ROOT / os.getenv("UPLOAD_DIR", "data/check_images")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-SECRET = os.getenv("APP_SECRET", "DEV_ONLY_CHANGE_THIS_SECRET")
+# کلید امضای نشست: در اولین اجرا به‌صورت تصادفی در پوشه data ساخته می‌شود.
+# در سرور عملیاتی بهتر است APP_SECRET در فایل .env تنظیم شود.
+_secret_env = os.getenv("APP_SECRET", "").strip()
+_secret_file = ROOT / "data" / "app_secret.key"
+if _secret_env:
+    SECRET = _secret_env
+else:
+    _secret_file.parent.mkdir(parents=True, exist_ok=True)
+    if _secret_file.exists():
+        SECRET = _secret_file.read_text(encoding="utf-8").strip()
+    else:
+        SECRET = secrets.token_urlsafe(48)
+        try:
+            with _secret_file.open("x", encoding="utf-8") as _sf:
+                _sf.write(SECRET)
+        except FileExistsError:
+            SECRET = _secret_file.read_text(encoding="utf-8").strip()
+if len(SECRET) < 32 or SECRET == "DEV_ONLY_CHANGE_THIS_SECRET":
+    raise RuntimeError("APP_SECRET باید حداقل ۳۲ نویسه تصادفی باشد.")
 
 app = FastAPI(title="خزانه چک معدن", version="1.10.0")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
@@ -118,16 +136,35 @@ def init_db():
     if "reversal_for_check_id" not in entry_cols:
         con.execute("ALTER TABLE account_entries ADD COLUMN reversal_for_check_id INTEGER")
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_account_reversal_check ON account_entries(reversal_for_check_id) WHERE reversal_for_check_id IS NOT NULL")
+    # حساب‌های اولیه فقط هنگام نصب تازه ساخته می‌شوند؛ هیچ حساب/رمز موجودی بازنویسی نمی‌شود.
     seed = [
-        ("manager","مدیر معدن","manager","ChangeMe-M1!"),
-        ("accounting","حسابداری","accounting","ChangeMe-A1!"),
-        ("scale","اپراتور باسکول","operator","ChangeMe-S1!")
+        ("manager", "مدیر معدن", "manager", os.getenv("INITIAL_MANAGER_PASSWORD", "").strip()),
+        ("accounting", "حسابداری", "accounting", os.getenv("INITIAL_ACCOUNTING_PASSWORD", "").strip()),
+        ("scale", "اپراتور باسکول", "operator", os.getenv("INITIAL_SCALE_PASSWORD", "").strip())
     ]
-    for username, name, role, pw in seed:
+    generated_credentials = []
+    for username, name, role, configured_password in seed:
         exists = con.execute("SELECT id FROM users WHERE username=?", (username,)).fetchone()
         if not exists:
+            password = configured_password or secrets.token_urlsafe(18)
+            if len(password) < 12:
+                raise RuntimeError(f"گذرواژه اولیه {username} باید حداقل ۱۲ نویسه باشد.")
             con.execute("INSERT INTO users(username,display_name,role,password_hash) VALUES(?,?,?,?)",
-                        (username,name,role,hash_password(pw)))
+                        (username, name, role, hash_password(password)))
+            if not configured_password:
+                generated_credentials.append(f"{username}: {password}")
+    if generated_credentials:
+        credential_file = ROOT / "data" / "initial_credentials.txt"
+        if not credential_file.exists():
+            credential_file.write_text(
+                "گذرواژه‌های اولیه تولیدشده؛ پس از ورود و تغییر رمز، این فایل را حذف کنید.\\n" +
+                "\\n".join(generated_credentials) + "\\n",
+                encoding="utf-8"
+            )
+            try:
+                os.chmod(credential_file, 0o600)
+            except OSError:
+                pass
     con.execute("""INSERT OR IGNORE INTO customers(name,created_at,updated_at)
         SELECT DISTINCT party_name, COALESCE(created_at,?), COALESCE(updated_at,?) FROM checks WHERE TRIM(party_name)<>''""",
         (datetime.utcnow().isoformat(timespec="seconds"),datetime.utcnow().isoformat(timespec="seconds")))
