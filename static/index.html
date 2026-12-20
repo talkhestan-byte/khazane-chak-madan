@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142d3d"><title>خزانه چک معدن</title>
+<style>
+/* نسخه ۱.۱۷: فشرده‌سازی کارت‌ها، سربرگ و نوار تب‌ها در موبایل */
+
+:root{font-family:Tahoma,Arial,sans-serif;color:#172b3a;background:#f3f6f8}
+*{box-sizing:border-box}body{margin:0}header{background:#142d3d;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;margin:0}main{max-width:1180px;margin:22px auto;padding:0 14px}.card{background:white;border:1px solid #e0e7eb;border-radius:14px;padding:17px;margin-bottom:16px;box-shadow:0 3px 12px #1732470a}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#f7fafb;border-radius:10px;padding:14px}.stat b{display:block;font-size:23px;margin-top:8px}
+form .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}label{font-size:13px;color:#526574}input,select,textarea{width:100%;margin-top:6px;padding:11px;border:1px solid #cbd6dd;border-radius:8px;font:inherit;background:white}button{border:0;border-radius:9px;padding:11px 16px;background:#176b87;color:white;font:inherit;cursor:pointer}button.secondary{background:#e8eff3;color:#19394a}button.danger{background:#a33b3b}table{width:100%;border-collapse:collapse;min-width:800px}th,td{text-align:right;padding:11px;border-bottom:1px solid #e8edf0;font-size:13px}th{background:#f7fafb}.tablewrap{overflow:auto}.muted{color:#71818c;font-size:12px}.hidden{display:none}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.login{max-width:420px;margin:8vh auto}.pill{padding:4px 8px;border-radius:20px;background:#edf3f6;font-size:12px}.ok{color:#187747}.err{color:#b3261e}
+@media(min-width:761px){main{max-width:1440px}.tabbar{top:0}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}form .fields{grid-template-columns:1fr 1fr}header{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){form .fields{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+
+.customer-green{background:#e8f5e9!important}.customer-yellow{background:#fff8df!important}.customer-red{background:#ffebee!important}
+.alert-yellow{background:#fff3cd;color:#795900;padding:10px;border-radius:8px;margin:6px 0}.alert-red{background:#ffebee;color:#a31523;padding:10px;border-radius:8px;margin:6px 0}
+.smallbtn{padding:5px 9px;font-size:12px}
+.tabbar{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;margin:14px 0;padding:7px;background:#eaf0f3;border:1px solid #dce5e9;border-radius:12px;position:sticky;top:0;z-index:20;scrollbar-width:thin}.tabbtn{background:transparent;color:#19394a;flex:0 0 auto;padding:9px 13px;font-size:13px}.tabbtn.active{background:#176b87;color:#fff;box-shadow:0 2px 6px #176b8733}.tab-panel{display:none}.tab-panel.active{display:block}.register-trigger{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.register-modal{width:min(720px,100%);max-height:90vh;overflow:auto}.register-modal .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.register-modal .modal-actions{position:sticky;bottom:-20px;background:white;padding:12px 0 2px}@media(max-width:560px){.register-modal .fields{grid-template-columns:1fr}}
+.modal-backdrop{position:fixed;inset:0;background:#10253399;display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
+.modal-backdrop.open{display:flex}.modal{background:#fff;border-radius:14px;padding:20px;width:min(760px,100%);max-height:92vh;overflow:auto;box-shadow:0 12px 50px #0003}.modal h3{margin-top:0}.modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.modal-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:16px}.modal-msg{font-size:13px;color:#b3261e;margin-top:8px}@media(max-width:560px){.modal-grid{grid-template-columns:1fr}}
+
+/* نسخه ۱.۷: میزکار حرفه‌ای با نوار عمودی سمت راست */
+:root{font-family:Tahoma,Arial,sans-serif;color:#17283d;background:#eef2f8;--navy:#101d35;--navy2:#1a2c4d;--teal:#16b8a6;--gold:#f2bd58;--ink:#17283d;--muted:#75839a;--line:#e4eaf2;--surface:#fff}
+body{background:radial-gradient(ellipse at 12% 0%,#e0eafa 0,transparent 42%),#eef2f8;color:var(--ink)}
+header{background:linear-gradient(110deg,#101d35,#1d355b 70%,#155c70);padding:16px 26px;box-shadow:0 8px 26px #14284622;border-bottom:1px solid #ffffff20}
+header h1{font-size:19px;letter-spacing:-.3px}header #who{font-size:12px!important;color:#d9e8f4!important;background:#ffffff12;border:1px solid #ffffff22;border-radius:30px;padding:8px 13px}
+main{max-width:none;margin:0;padding:22px 24px 32px}
+.app-shell{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;align-items:start;direction:rtl;max-width:1780px;margin:0 auto}
+.sidebar{grid-column:1;grid-row:1;position:sticky;top:18px;min-height:calc(100vh - 36px);padding:16px 10px 13px;border-radius:22px;background:linear-gradient(165deg,#101d35 0%,#172b4b 58%,#123d50 100%);box-shadow:0 18px 45px #10254230;display:flex;flex-direction:column;overflow:hidden;color:#f4f8ff}
+.sidebar:before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:#20c6b01c;top:190px;right:-110px;pointer-events:none}
+.brand-mark{display:flex;align-items:center;gap:11px;padding:7px 8px 20px;border-bottom:1px solid #ffffff1b;position:relative;z-index:1}
+.brand-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#25c7b4,#0d8c9a);color:white;font-size:25px;font-weight:bold;box-shadow:0 7px 18px #0bb6a555,inset 0 1px #ffffff66}
+.brand-mark strong{display:block;font-size:14px;color:#fff}.brand-mark small{display:block;color:#9eb4ce;font-size:10px;margin-top:5px}
+.sidebar-caption{font-size:10px;color:#7f9ab8;padding:20px 11px 9px;letter-spacing:1px}
+.tabbar{display:flex;flex-direction:column;gap:7px;overflow:visible;white-space:normal;margin:0;padding:0;background:transparent;border:0;border-radius:0;position:static;z-index:auto;scrollbar-width:none}
+.tabbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:right;white-space:normal;flex:0 0 auto;padding:12px 13px;border-radius:12px;color:#c0cfe0;background:transparent;font-size:12px;transition:background .2s,transform .2s,box-shadow .2s;position:relative}
+.tabbtn:before{content:"";width:5px;height:5px;border-radius:50%;background:#66809f;box-shadow:0 0 0 4px #ffffff0a;flex:0 0 auto}
+.tabbtn[data-tab="checks"]:before{content:"▤";font-size:16px;width:20px;height:20px;background:none;box-shadow:none;color:currentColor}
+.tabbtn[data-tab="customers"]:before{content:"♙";font-size:18px;width:20px;height:20px;background:none;box-shadow:none;color:currentColor}
+.tabbtn[data-tab="accounts"]:before{content:"◈";font-size:17px;width:20px;height:20px;background:none;box-shadow:none;color:currentColor}
+.tabbtn[data-tab="alerts"]:before{content:"◷";font-size:17px;width:20px;height:20px;background:none;box-shadow:none;color:currentColor}
+.tabbtn[data-tab="reports"]:before{content:"▥";font-size:16px;width:20px;height:20px;background:none;box-shadow:none;color:currentColor}
+.tabbtn[data-tab="users"]:before{content:"♧";font-size:17px;width:20px;height:20px;background:none;box-shadow:none;color:currentColor}
+.tabbtn[data-tab="audit"]:before{content:"◉";font-size:16px;width:20px;height:20px;background:none;box-shadow:none;color:currentColor}
+.tabbtn:hover{background:#ffffff10;color:white;transform:translateX(-2px)}
+.tabbtn.active{background:linear-gradient(100deg,#1b9f9b,#22b7a7);color:white;box-shadow:0 8px 20px #10a99a44,inset 0 1px #ffffff55;font-weight:bold}
+.tabbtn.active:before{background:#ffe3a2;box-shadow:0 0 0 4px #ffffff24}
+.sidebar-footer{margin-top:auto;border-top:1px solid #ffffff1b;padding:17px 10px 4px;color:#9eb4ce;font-size:11px;display:flex;align-items:center;gap:9px}.status-dot{width:8px;height:8px;background:#35d49c;border-radius:50%;box-shadow:0 0 0 4px #35d49c20}
+.workspace-main{grid-column:2;grid-row:1;min-width:0;direction:rtl}
+.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:16px}.stat{background:linear-gradient(145deg,#fff,#f6f9fd);border:1px solid #e4eaf2;border-radius:14px;padding:10px 11px;color:#6b7b91;box-shadow:0 5px 16px #1a35500b;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;left:-18px;top:-23px;width:66px;height:66px;border-radius:50%;background:#16b8a610}.stat b{font-size:19px;color:#183252;margin-top:6px}
+.card{background:linear-gradient(160deg,#fff 0%,#fcfdff 100%);border:1px solid #e3eaf2;border-radius:17px;padding:19px;margin-bottom:16px;box-shadow:0 8px 24px #203b590c}
+h2{font-size:17px;color:#193453}h3{font-size:15px;color:#23415e}
+button{background:linear-gradient(120deg,#128f91,#17b4a4);box-shadow:0 4px 11px #159f9830;transition:transform .16s,box-shadow .16s}button:hover{transform:translateY(-1px);box-shadow:0 7px 15px #159f9840}button.secondary{background:#edf2f8;color:#28425e;box-shadow:inset 0 0 0 1px #dce5ef}button.danger{background:linear-gradient(120deg,#ad3547,#d44e58)}
+input,select,textarea{border:1px solid #d8e1ec;border-radius:10px;background:#fbfcfe;color:#1b3049;transition:border-color .15s,box-shadow .15s}input::placeholder,textarea::placeholder{color:#b4bfce;opacity:1;font-weight:400}input:focus,select:focus,textarea:focus{outline:none;border-color:#1aa99f;box-shadow:0 0 0 3px #1aa99f20;background:#fff}
+th{background:#f0f5fa;color:#34516f;font-weight:bold}td{color:#344a63}tbody tr:hover{background:#f7fbff}.tablewrap{border:1px solid #e7edf4;border-radius:12px}
+.register-trigger{margin:0 0 16px;justify-content:flex-start}.register-trigger>span{color:#8190a4}
+.modal{border:1px solid #dce6ef;border-radius:19px;box-shadow:0 25px 80px #10233d55}.modal-backdrop{background:#0d1b32b8;backdrop-filter:blur(5px)}
+.pill{background:#e8f7f5;color:#137f79}.muted{color:#8190a4}.login{margin:9vh auto;box-shadow:0 18px 50px #17355318}
+@media(max-width:980px){.app-shell{grid-template-columns:164px minmax(0,1fr);gap:13px}.sidebar{padding:13px 8px}}
+@media(max-width:760px){main{padding:14px}.app-shell{display:flex;flex-direction:column;gap:13px}.sidebar{position:relative;top:auto;min-height:0;width:100%;padding:12px;border-radius:16px}.brand-mark{padding:3px 5px 12px}.sidebar-caption,.sidebar-footer{display:none}.tabbar{flex-direction:row;overflow-x:auto;white-space:nowrap;padding:9px 0 2px;gap:7px}.tabbtn{width:auto;min-width:max-content;padding:10px 12px}.tabbtn:before{display:none}.workspace-main{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:14px 16px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px}.tabbtn{font-size:11px}}
+
+
+/* نسخه ۱.۸: انتقال نوار تب‌ها به سمت راست و کاهش پهنا */
+.workspace-main{min-width:0}
+.tab-panel>.card,.tab-panel>section.card{position:relative;overflow:hidden}
+.tab-panel>.card:before,.tab-panel>section.card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#17b7a5,#3d82c4,#8a78d6);opacity:.9}
+.tab-panel .card .row h2,.tab-panel .card>h2{display:flex;align-items:center;gap:9px}
+.tab-panel .card .row h2:before,.tab-panel .card>h2:before{content:"";display:inline-block;width:7px;height:20px;border-radius:8px;background:linear-gradient(180deg,#20b8a8,#4589c8);box-shadow:0 3px 8px #1a9f9833}
+.tab-panel .card .card{background:linear-gradient(135deg,#f8fbff,#f1f7fc);border-color:#e0eaf4;box-shadow:inset 0 1px #fff,0 5px 16px #284d6b0a}
+.tab-panel .stat{border-top:3px solid #1ba99d}
+.tab-panel .tablewrap{box-shadow:0 4px 14px #284d6b08}
+.tab-panel .tablewrap table thead th{background:linear-gradient(180deg,#f1f6fc,#eaf1f8)}
+.tab-panel label{color:#526783}
+.tab-panel input,.tab-panel select,.tab-panel textarea{background:#fcfdff}
+.tab-panel button:not(.secondary):not(.danger){background:linear-gradient(120deg,#128f91,#1bb5a5)}
+.tab-panel .pill{border:1px solid #d5efea}
+@media(min-width:1200px){.stat{min-height:82px}.stat b{font-size:20px}}
+@media(max-width:1180px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.app-shell{display:flex;flex-direction:column;gap:10px}.sidebar{width:100%;padding:8px 9px}.workspace-main{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* نسخه ۱.۱۲: بهبود یکپارچه رابط کاربری میزکار و صفحات داخلی */
+.workspace-main>.grid{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:8px;
+  margin:0 0 12px;
+}
+.workspace-main>.grid>.stat{
+  min-height:62px;
+  padding:8px 10px;
+  border-radius:12px;
+  font-size:11px;
+  line-height:1.45;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.workspace-main>.grid>.stat b{
+  margin-top:3px;
+  font-size:18px;
+  line-height:1.2;
+}
+.register-trigger{margin:8px 0 12px}
+.tab-panel>section.card{
+  padding:17px 18px 19px;
+  border-radius:16px;
+}
+.tab-panel>section.card>.row{
+  margin-bottom:13px;
+  padding-bottom:10px;
+  border-bottom:1px solid #e8eef4;
+}
+.tab-panel h2{font-size:16px;margin:0}
+.tab-panel h3{font-size:14px;margin:14px 0 10px}
+.tab-panel .card{
+  padding:15px;
+  border-radius:13px;
+}
+.tab-panel .card .card{
+  margin-top:14px!important;
+  padding:15px;
+}
+.tab-panel form .fields{
+  gap:13px;
+}
+.tab-panel label{
+  font-size:12px;
+  line-height:1.8;
+}
+.tab-panel input,.tab-panel select,.tab-panel textarea{
+  min-height:40px;
+  padding:9px 11px;
+  font-size:13px;
+}
+.tab-panel textarea{min-height:72px}
+.tab-panel button{
+  min-height:38px;
+  padding:9px 13px;
+  font-size:12px;
+}
+.tab-panel .tablewrap{
+  margin-top:10px;
+  border-radius:12px;
+}
+.tab-panel table{min-width:760px}
+.tab-panel th,.tab-panel td{
+  padding:10px 11px;
+  font-size:12px;
+  line-height:1.7;
+}
+.tab-panel th{
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+.tab-panel .row{
+  row-gap:9px;
+}
+#tab-alerts #dueAlerts{
+  display:grid;
+  gap:9px;
+  margin-top:14px;
+}
+#tab-alerts .alert-yellow,#tab-alerts .alert-red{
+  margin:0;
+  padding:13px 15px;
+  border-radius:11px;
+  border-right:4px solid currentColor;
+  line-height:1.9;
+}
+#tab-reports #reportStats{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:9px;
+  margin:16px 0;
+}
+#tab-reports #reportStats .stat{
+  min-height:68px;
+  padding:10px;
+  border-radius:11px;
+}
+#tab-reports #reportStats .stat b{
+  display:block;
+  margin-top:5px;
+  font-size:17px;
+  color:#183858;
+}
+#tab-accounts .modal-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+@media(max-width:1180px){
+  .workspace-main>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #tab-reports #reportStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .workspace-main>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tab-panel>section.card{padding:14px 12px}
+  .tab-panel .card{padding:12px}
+  .tab-panel>section.card>.row{align-items:flex-start}
+  #tab-reports #reportStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tab-panel .row>input,.tab-panel .row>select{max-width:100%!important;width:100%}
+}
+@media(max-width:480px){
+  .workspace-main>.grid>.stat{min-height:58px;font-size:10px}
+  .workspace-main>.grid>.stat b{font-size:16px}
+  .tab-panel th,.tab-panel td{padding:8px;font-size:11px}
+}
+
+
+
+/* نسخه ۱.۱۳: پرداخت نهایی چیدمان کارت‌ها و صفحات داخلی؛ بدون تغییر منطق برنامه */
+.workspace-main>.grid{
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:9px !important;
+  margin:0 0 12px !important;
+}
+ .workspace-main>.grid>.stat{
+  min-height:45px !important;
+  padding:6px 8px !important;
+  display:flex; flex-direction:column; justify-content:center;
+  gap:2px; font-size:11px; line-height:1.55;
+  border:1px solid #e1e9f1; border-radius:12px;
+  box-shadow:0 3px 12px #203b5909;
+}
+.workspace-main>.grid>.stat b{font-size:16px !important; margin:1px 0 0 !important; line-height:1.2}
+.register-trigger{margin:6px 0 9px !important}
+.register-trigger>button{padding:7px 10px!important;font-size:12px!important;border-radius:8px!important}
+.tab-panel{min-width:0; animation:panelIn .18s ease-out}
+@keyframes panelIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.tab-panel>section.card{
+  padding:18px 19px 20px !important; margin-bottom:14px;
+  border:1px solid #dfe8f1; border-radius:16px;
+  background:#fff; box-shadow:0 8px 24px #203b590b;
+}
+.tab-panel>section.card>.row{
+  min-height:38px; margin:0 0 15px !important; padding:0 0 12px !important;
+  border-bottom:1px solid #e8eef4; align-items:center;
+}
+.tab-panel h2{font-size:16px !important; line-height:1.7; margin:0 !important; color:#183858}
+.tab-panel h3{font-size:14px !important; line-height:1.8; margin:16px 0 10px !important; color:#24516a}
+.tab-panel .card{
+  padding:15px !important; border:1px solid #e3ebf2;
+  border-radius:13px; background:linear-gradient(145deg,#fff,#f8fbfe);
+  box-shadow:0 4px 14px #203b5908;
+}
+.tab-panel .card .card{margin-top:13px !important; background:#f6fafc}
+.tab-panel form .fields{gap:12px 14px}
+.tab-panel label{display:block; font-size:12px; line-height:1.9; color:#425d78; font-weight:600}
+.tab-panel input,.tab-panel select,.tab-panel textarea{
+  min-height:40px; padding:9px 11px; font-size:13px;
+  border-radius:9px; background:#fbfdff;
+}
+.tab-panel textarea{min-height:76px}
+.tab-panel button{min-height:37px; padding:8px 13px; font-size:12px; border-radius:9px}
+.tab-panel .tablewrap{margin-top:11px; border:1px solid #e2eaf2; border-radius:12px; background:#fff; overflow:auto}
+.tab-panel table{min-width:760px; border-collapse:separate; border-spacing:0}
+.tab-panel th,.tab-panel td{padding:10px 11px; font-size:12px; line-height:1.8; white-space:normal}
+.tab-panel thead th{position:sticky; top:0; z-index:2; background:#edf4f9}
+.tab-panel tbody tr:nth-child(even){background:#f9fbfd}
+.tab-panel tbody tr:hover{background:#edf8f7}
+.tab-panel .row{row-gap:9px}
+#tab-reports #reportStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:15px 0}
+#tab-reports #reportStats .stat{min-height:68px;padding:10px;border:1px solid #e1eaf1;border-top:3px solid #1ba99d;border-radius:11px;background:#f8fbfd;font-size:11px}
+#tab-reports #reportStats .stat b{display:block;margin-top:5px;font-size:17px;color:#183858}
+#tab-alerts #dueAlerts{display:grid;gap:9px;margin-top:12px}
+#tab-alerts .alert-yellow,#tab-alerts .alert-red{margin:0;padding:12px 14px;border-radius:10px;line-height:1.9;border-right:4px solid currentColor}
+#tab-accounts .modal-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+@media(max-width:1180px){
+ .workspace-main>.grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+ #tab-reports #reportStats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .workspace-main>.grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important}
+ .workspace-main>.grid>.stat{min-height:60px !important;padding:8px 10px !important}
+ .tab-panel>section.card{padding:14px 12px !important}
+ .tab-panel .card{padding:12px !important}
+ .tab-panel>section.card>.row{align-items:flex-start}
+ .tab-panel .row>input,.tab-panel .row>select{max-width:100% !important;width:100%}
+ #tab-reports #reportStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ .workspace-main>.grid>.stat{font-size:10px !important;min-height:56px !important}
+ .workspace-main>.grid>.stat b{font-size:16px !important}
+ .tab-panel th,.tab-panel td{padding:8px 7px;font-size:11px}
+}
+
+
+/* v1.14: compact dashboard metrics; keep label and value on one line */
+.workspace-main>.grid>.stat{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:48px!important;padding:8px 11px!important;border-radius:11px!important;font-size:12px!important;line-height:1.35!important;white-space:normal!important}
+.workspace-main>.grid>.stat b{display:inline-block!important;flex:0 0 auto!important;margin:0!important;font-size:17px!important;line-height:1.2!important;color:#183252!important}
+@media(max-width:760px){.workspace-main>.grid>.stat{min-height:44px!important;padding:7px 9px!important;font-size:11px!important;gap:5px!important}.workspace-main>.grid>.stat b{font-size:15px!important}}
+
+/* v1.15: رنگ‌بندی زنده صفحات داخلی با حفظ خوانایی و چیدمان فشرده کارت‌ها */
+.workspace-main>.grid>.stat{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;min-height:42px!important;
+ padding:7px 10px!important;border:1px solid #d5e8f3!important;
+ border-right:3px solid #16b8a6!important;border-radius:10px!important;
+ background:linear-gradient(115deg,#ffffffed,#f2fbffeb)!important;
+ box-shadow:0 3px 12px #123e6520!important;font-size:11px!important;line-height:1.35!important;
+}
+.workspace-main>.grid>.stat b{
+ display:inline-block!important;flex:0 0 auto!important;margin:0!important;
+ font-size:17px!important;line-height:1.2!important;color:#075b83!important;
+}
+.tab-panel>section.card{
+ background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(245,252,255,.86)),
+ url('/static/inner_pages_background.webp') center center / cover no-repeat!important;
+ background-attachment:local!important;border:1px solid rgba(255,255,255,.78)!important;
+ box-shadow:0 10px 28px rgba(13,54,94,.16)!important;backdrop-filter:blur(2px);
+}
+.tab-panel .card{
+ background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(245,251,255,.92))!important;
+ border-color:rgba(207,227,240,.95)!important;
+}
+.tab-panel .card .card{background:linear-gradient(145deg,rgba(237,249,255,.94),rgba(248,245,255,.94))!important}
+.tab-panel .tablewrap{background:rgba(255,255,255,.94)!important}
+.tab-panel input,.tab-panel select,.tab-panel textarea{background:rgba(255,255,255,.96)!important}
+.tab-panel>section.card>.row{border-bottom-color:rgba(26,139,174,.22)!important}
+.tab-panel h2{color:#124d75!important}.tab-panel h3{color:#087f83!important}
+.tab-panel .stat{background:linear-gradient(125deg,#f0fbff,#f4f1ff)!important;border-top:3px solid #18a9a6!important}
+#tab-reports #reportStats .stat{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:space-between!important;gap:7px!important;min-height:48px!important;
+ background:linear-gradient(120deg,#f0fbff,#f7f2ff)!important;
+}
+#tab-reports #reportStats .stat b{display:inline-block!important;margin:0!important;font-size:16px!important}
+@media(max-width:1180px){.workspace-main>.grid>.stat{min-height:40px!important}}
+@media(max-width:760px){
+ .workspace-main>.grid>.stat{min-height:39px!important;padding:6px 8px!important;font-size:10px!important;gap:5px!important}
+ .workspace-main>.grid>.stat b{font-size:15px!important}
+ #tab-reports #reportStats .stat{min-height:43px!important;padding:8px!important;font-size:10px!important}
+ #tab-reports #reportStats .stat b{font-size:14px!important}
+}
+
+
+@media(max-width:760px){
+  body>header{padding:8px 12px!important;min-height:0;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  body>header h1{font-size:15px!important;line-height:1.35}
+  body>header>div:first-child{gap:1px!important;min-width:0}
+  body>header>div:first-child>div{font-size:10px!important}
+  #who{font-size:10px!important;text-align:left;max-width:42%;overflow-wrap:anywhere}
+  main{padding:8px!important;margin:8px auto!important}
+  .sidebar{padding:7px 8px!important}
+  .brand-mark{padding:2px 3px 6px!important}
+  .tabbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important;overflow:visible!important;white-space:normal!important;padding:5px 0 0!important;margin:4px 0 0!important}
+  .tabbtn{min-width:0!important;width:100%!important;min-height:34px;padding:5px 3px!important;justify-content:center;text-align:center!important;white-space:normal!important;font-size:10px!important;line-height:1.25;border-radius:8px!important}
+  .tabbtn.active{box-shadow:0 2px 6px #10a99a33!important}
+  .workspace-main>.grid{gap:5px!important;margin-bottom:7px!important}
+  .workspace-main>.grid>.stat{min-height:42px!important;padding:5px 6px!important;font-size:10px!important}
+  .workspace-main>.grid>.stat b{font-size:15px!important}
+  .register-trigger>button{padding:6px 9px!important;font-size:11px!important}
+}
+@media(max-width:390px){.tabbar{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tabbtn{font-size:9px!important;padding:5px 2px!important}body>header h1{font-size:13px!important}}
+
+
+/* نسخه ۱.۱۸: نمایش واضح تصویر پس‌زمینه صفحات داخلی */
+.tab-panel>section.card{
+ background-image:linear-gradient(135deg,rgba(255,255,255,.16),rgba(245,252,255,.20)),
+ url('/static/inner_pages_background.webp')!important;
+ background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;
+ background-attachment:local!important;backdrop-filter:none!important;
+}
+.tab-panel .card{
+ background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(245,251,255,.80))!important;
+}
+.tab-panel .card .card{background:linear-gradient(145deg,rgba(237,249,255,.82),rgba(248,245,255,.82))!important}
+.tab-panel .tablewrap{background:rgba(255,255,255,.86)!important}
+.tab-panel input,.tab-panel select,.tab-panel textarea{background:rgba(255,255,255,.94)!important}
+</style></head>
+<body>
+<header><div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0">شرکت تعاونی و معدنی زرین ماسه</h1><div style="font-size:12px;color:#c9e6f4">سامانه خزانه چک معدن</div></div><div id="who" class="muted" style="color:#d8e5eb"></div></header>
+<main>
+<section id="login" class="card login">
+<h2>ورود به سامانه</h2>
+<label>نام کاربری<input id="username" value="manager" autocomplete="username"></label><br><br>
+<label>گذرواژه<input id="password" type="password" autocomplete="current-password"></label><br><br>
+<button onclick="doLogin()">ورود</button><p id="loginMsg" class="err"></p>
+</section>
+<section id="app" class="hidden">
+<div class="app-shell"><aside class="sidebar"><div class="brand-mark"><div class="brand-icon">✓</div><div><strong>خزانه چک معدن</strong><small>سامانه مدیریت مالی</small></div></div><div class="sidebar-caption">میزکار</div><nav class="tabbar" aria-label="بخش‌های برنامه">
+<button class="tabbtn active" data-tab="checks" onclick="switchTab('checks')">فهرست چک‌ها</button>
+<button class="tabbtn" data-tab="customers" onclick="switchTab('customers')">پرونده مشتریان</button>
+<button class="tabbtn" data-tab="accounts" id="accountsTab" onclick="switchTab('accounts')" style="display:none">حساب مشتریان</button>
+<button class="tabbtn" data-tab="alerts" onclick="switchTab('alerts')">هشدار سررسید</button>
+<button class="tabbtn" data-tab="reports" id="reportsTab" onclick="switchTab('reports')">گزارش‌های مالی</button>
+<button class="tabbtn" data-tab="users" id="usersTab" onclick="switchTab('users')" style="display:none">مدیریت کاربران</button>
+<button class="tabbtn" data-tab="audit" id="auditTab" onclick="switchTab('audit')" style="display:none">تاریخچه فعالیت‌ها</button>
+</nav><div class="sidebar-footer"><span class="status-dot"></span> سامانه فعال</div></aside><div class="workspace-main"><div class="grid">
+<div class="stat">چک‌های دریافتی<b id="incomingCount">۰</b></div>
+<div class="stat">چک‌های پرداختی<b id="outgoingCount">۰</b></div>
+<div class="stat">سررسید گذشته/امروز<b id="dueCount">۰</b></div><div class="stat">هشدار سه روز آینده<b id="soonCount">۰</b></div><div class="stat">سررسید گذشته<b id="overdueCount">۰</b></div>
+<div class="stat">کل چک‌ها<b id="totalCount">۰</b></div>
+</div>
+<div class="register-trigger"><button type="button" onclick="openRegisterModal()">＋ ثبت چک جدید</button><span class="muted"></span></div>
+
+<div id="tab-checks" class="tab-panel active"><section class="card">
+<div class="row"><h2 class="grow">فهرست چک‌ها</h2><input id="search" placeholder="جست‌وجو: شناسه، نام، بانک..." style="max-width:300px" oninput="loadChecks()"><select id="filter" onchange="loadChecks()" style="max-width:160px"><option value="">همه چک‌ها</option><option value="incoming">دریافتی</option><option value="outgoing">پرداختی</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>جهت</th><th>ماهیت</th><th>شناسه صیادی</th><th>شماره سریال چک</th><th>مبلغ (ریال)</th><th>سررسید</th><th>طرف معامله</th><th>دریافت‌کننده</th><th>وضعیت</th><th>تغییر وضعیت</th><th>ویرایش</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section></div>
+<div id="tab-customers" class="tab-panel"><section class="card">
+<div class="row"><h2 class="grow">پرونده و سوابق مشتریان</h2><button class="secondary" onclick="loadCustomers()">به‌روزرسانی مشتریان</button></div>
+
+<div class="tablewrap"><table><thead><tr><th>مشتری</th><th>تلفن</th><th>تعداد چک</th><th>برگشتی</th><th>سررسید گذشته</th><th>مجموع دریافتی</th><th>وضعیت</th><th>یادداشت / ویرایش</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+</section></div>
+<div id="tab-accounts" class="tab-panel"><section class="card">
+<div class="row"><h2 class="grow">حساب و گردش مشتریان</h2><button class="secondary" onclick="downloadAllAccountBalances()">خروجی Excel مانده همه مشتریان</button><button class="secondary" onclick="loadAccountCustomers()">به‌روزرسانی</button></div>
+
+<div class="card" style="margin:12px 0"><h3>ثبت گردش جدید</h3><form id="accountEntryForm"><div class="fields">
+<label>مشتری<select id="accountCustomer" required></select></label>
+<label>نوع گردش<select id="accountEntryType" onchange="toggleAccountFields()"><option value="charge">ثبت بدهی / فروش</option><option value="payment">ثبت دریافت / تسویه</option></select></label>
+<label>مبلغ (ریال)<input id="accountAmount" required inputmode="numeric" placeholder="مبلغ را وارد کنید"></label>
+<label id="accountMethodWrap" style="display:none">روش دریافت<select id="accountMethod" onchange="toggleAccountFields()"><option value="cash">نقدی</option><option value="card_transfer">کارت‌به‌کارت</option><option value="bank_transfer">انتقال بانکی</option><option value="check">چک دریافتی</option></select></label>
+<label id="accountCheckWrap" style="display:none">چک دریافتی<select id="accountCheck"><option value="">انتخاب چک...</option></select></label>
+<label>تاریخ گردش (شمسی)<input id="accountDate" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۶" maxlength="10" required></label>
+<label style="grid-column:1/-1">شرح / بابت<textarea id="accountDescription" rows="2" maxlength="1000" placeholder="مثلاً خرید مصالح، تسویه بخشی از بدهی..."></textarea></label>
+</div><div class="modal-actions"><button type="submit">ثبت گردش حساب</button><span id="accountEntryMsg" class="muted"></span></div></form></div>
+<h3>مانده حساب مشتریان</h3><div class="tablewrap"><table><thead><tr><th>مشتری</th><th>جمع بدهی ثبت‌شده</th><th>جمع تسویه</th><th>مانده حساب (ریال)</th><th>تعداد گردش</th><th>گردش حساب</th></tr></thead><tbody id="accountCustomerRows"></tbody></table></div>
+<div id="accountDetail" class="card" style="display:none;margin-top:14px"><div class="row"><h3 id="accountDetailTitle" class="grow">گردش حساب مشتری</h3><strong id="accountBalance"></strong></div>
+<div class="row" style="align-items:end;margin:10px 0"><label>از تاریخ (شمسی)<input id="accountFrom" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۰۱" maxlength="10"></label><label>تا تاریخ (شمسی)<input id="accountTo" inputmode="numeric" placeholder="۱۴۰۵/۱۲/۲۹" maxlength="10"></label><button class="secondary" onclick="viewAccount(currentAccountId)">اعمال بازه</button><button class="secondary" onclick="clearAccountDates()">همه سوابق</button><button class="secondary" onclick="downloadCurrentAccountXlsx()">خروجی Excel گردش مشتری</button><button onclick="printAccountStatement()">چاپ صورت‌حساب / PDF</button></div>
+<p id="accountStatementSummary" class="muted"></p><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>بدهکار (ریال)</th><th>بستانکار (ریال)</th><th>مانده (ریال)</th><th>روش</th><th>شناسه چک</th><th>شرح</th><th>ثبت‌کننده</th></tr></thead><tbody id="accountEntryRows"></tbody></table></div></div>
+</section></div>
+<div id="tab-alerts" class="tab-panel"><section class="card"><h2>هشدار سررسید</h2><div id="dueAlerts" class="muted">در حال بررسی سررسیدها...</div></section></div>
+<div id="tab-reports" class="tab-panel"><section class="card">
+<div class="row"><h2 class="grow">گزارش‌های مالی</h2><button class="secondary" onclick="loadReports()">به‌روزرسانی گزارش</button></div>
+
+<div class="row" style="align-items:end;margin:12px 0">
+<label style="min-width:170px">از تاریخ سررسید (شمسی)<input id="reportFrom" inputmode="numeric" placeholder="۱۴۰۵/۰۱/۰۱" maxlength="10"></label>
+<label style="min-width:170px">تا تاریخ سررسید (شمسی)<input id="reportTo" inputmode="numeric" placeholder="۱۴۰۵/۱۲/۲۹" maxlength="10"></label>
+<label style="min-width:190px">وضعیت وصول چک‌ها<select id="reportPaymentStatus"><option value="all">همه چک‌ها</option><option value="paid">فقط چک‌های وصول‌شده</option><option value="unpaid">فقط چک‌های وصول‌نشده</option></select></label>
+<button onclick="loadReports()">اعمال فیلتر</button><button class="secondary" onclick="clearReportDates()">همه سوابق</button>
+<button class="secondary" onclick="downloadReportXlsx()">خروجی Excel</button><button class="secondary" onclick="printReportPdf()">چاپ / ذخیره PDF</button>
+</div><p id="reportMsg" class="muted"></p>
+<div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">گزارش جداگانه چک‌های ضمانتی</h3><button class="secondary" onclick="loadGuarantees()">به‌روزرسانی</button></div><div class="tablewrap"><table><thead><tr><th>شناسه صیادی</th><th>مبلغ</th><th>سررسید</th><th>طرف معامله</th><th>نوع</th><th>وضعیت</th></tr></thead><tbody id="guaranteeRows"></tbody></table></div></div>
+<div class="card" style="margin-top:14px"><div class="row"><h3 class="grow">سوابق چک‌های جایگزین</h3><button class="secondary" onclick="loadReplacements()">به‌روزرسانی</button></div><div class="tablewrap"><table><thead><tr><th>طرف معامله</th><th>شناسه چک قبلی</th><th>مبلغ قبلی</th><th>شناسه چک جدید</th><th>مبلغ جدید</th><th>سررسید جدید</th></tr></thead><tbody id="replacementRows"></tbody></table></div></div>
+<div class="stats" id="reportStats"><div class="stat">تعداد کل چک‌ها<b id="rCount">۰</b></div><div class="stat">مجموع دریافتی<b id="rIncoming">۰</b></div><div class="stat">مجموع پرداختی<b id="rOutgoing">۰</b></div><div class="stat">چک برگشتی<b id="rReturned">۰</b></div><div class="stat">سررسید گذشته<b id="rOverdue">۰</b></div></div>
+<h3>تفکیک بر اساس وضعیت</h3><div class="tablewrap"><table><thead><tr><th>وضعیت</th><th>تعداد</th><th>مجموع مبلغ (ریال)</th></tr></thead><tbody id="reportStatusRows"></tbody></table></div>
+<h3>عملکرد مشتریان</h3><div class="tablewrap"><table><thead><tr><th>مشتری</th><th>تعداد چک</th><th>مبالغ دریافتی</th><th>مبالغ پرداختی</th><th>برگشتی</th></tr></thead><tbody id="reportCustomerRows"></tbody></table></div>
+</section></div>
+<div id="tab-users" class="tab-panel"><section class="card" id="userAdminSection" style="display:none">
+<div class="row"><h2 class="grow">مدیریت کاربران</h2><button class="secondary" onclick="loadAdminUsers()">به‌روزرسانی کاربران</button></div>
+
+<form id="newUserForm"><div class="fields">
+<label>نام کاربری انگلیسی<input name="username" required minlength="3" pattern="[A-Za-z0-9_.-]+" autocomplete="off"></label>
+<label>نام و نام خانوادگی / عنوان<input name="display_name" required maxlength="100"></label>
+<label>نقش<select name="role"><option value="accounting">حسابداری</option><option value="operator">اپراتور باسکول</option><option value="manager">مدیر معدن</option></select></label>
+<label>گذرواژه اولیه (حداقل ۸ کاراکتر)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+</div><br><button type="submit">ایجاد کاربر</button> <span id="userCreateMsg" class="muted"></span></form>
+<div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>نام کاربری</th><th>نام نمایشی</th><th>نقش</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="adminUserRows"></tbody></table></div>
+</section></div>
+<div id="tab-audit" class="tab-panel"><section class="card" id="auditSection" style="display:none"><div class="row"><h2 class="grow">تاریخچه فعالیت کاربران</h2><button class="secondary" onclick="loadAudit()">به‌روزرسانی تاریخچه</button></div><div class="tablewrap"><table><thead><tr><th>زمان</th><th>کاربر</th><th>عملیات</th><th>نوع رکورد</th><th>شماره</th><th>جزئیات</th></tr></thead><tbody id="auditRows"></tbody></table></div></section></div>
+</div></div><div id="registerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="registerTitle" onclick="if(event.target===this)closeRegisterModal()"><div class="modal register-modal"><div class="row"><h3 id="registerTitle" class="grow">ثبت چک جدید</h3><span class="pill">شناسه صیادی باید یکتا باشد</span></div><form id="checkForm">
+<div class="fields">
+<label>نوع چک<select id="direction"><option value="incoming">دریافتی</option><option value="outgoing">پرداختی</option></select></label>
+<label>ماهیت چک<select id="checkType" onchange="toggleReplacementField()"><option value="normal">چک عادی</option><option value="guarantee">چک ضمانتی</option><option value="replacement">چک جایگزین</option></select></label>
+<label id="replacementField" style="display:none">چک قبلی برای جایگزینی<select id="replacesCheck"><option value="">انتخاب چک قبلی...</option></select></label>
+<label>شناسه صیادی<input id="sayad" required minlength="8" maxlength="32" placeholder="شناسه ۱۶ رقمی"></label>
+<label>شماره سریال چک<input id="checkSerial" maxlength="100" placeholder="شماره سریال درج‌شده روی چک"></label>
+<label>مبلغ (ریال)<input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="مثلاً ۱۲۳٬۴۵۶٬۷۸۹" required></label>
+<label>تاریخ سررسید (شمسی)<input id="due" type="text" inputmode="numeric" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۵" maxlength="10" required></label>
+<label>بانک<select id="bank"><option value="">انتخاب بانک...</option><option>بانک ملی ایران</option><option>بانک سپه</option><option>بانک ملت</option><option>بانک تجارت</option><option>بانک صادرات ایران</option><option>بانک رفاه کارگران</option><option>بانک کشاورزی</option><option>بانک مسکن</option><option>بانک صنعت و معدن</option><option>بانک توسعه صادرات ایران</option><option>پست بانک ایران</option><option>بانک توسعه تعاون</option><option>بانک اقتصاد نوین</option><option>بانک پارسیان</option><option>بانک پاسارگاد</option><option>بانک سامان</option><option>بانک سرمایه</option><option>بانک کارآفرین</option><option>بانک سینا</option><option>بانک شهر</option><option>بانک دی</option><option>بانک گردشگری</option><option>بانک ایران زمین</option><option>بانک خاورمیانه</option><option>بانک قرض‌الحسنه مهر ایران</option><option>بانک قرض‌الحسنه رسالت</option><option>بانک مشترک ایران و ونزوئلا</option></select></label>
+<label>نام مشتری / تحویل‌دهنده چک به معدن<input id="party" required></label>
+<label>شماره موبایل مشتری / تحویل‌دهنده<input id="customerPhone" inputmode="tel" maxlength="20"></label>
+<label>نام شخص صادرکننده چک<input id="issuerName" required></label>
+<label>شماره موبایل شخص صادرکننده<input id="issuerPhone" inputmode="tel" maxlength="20"></label>
+<label>ثبت/دریافت‌کننده<select id="recipient"></select></label>
+<label>توضیحات<input id="description" placeholder="بابت معامله یا توضیح"></label>
+</div><div class="modal-msg" id="formMsg"></div><div class="modal-actions"><button type="submit">ثبت چک</button><button type="button" class="secondary" onclick="closeRegisterModal()">انصراف</button></div>
+</form></div></div>
+<div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editTitle" onclick="if(event.target===this)closeEditModal()"><div class="modal"><h3 id="editTitle">ویرایش</h3><form id="editForm"><div id="editFields" class="modal-grid"></div><div class="modal-msg" id="editMsg"></div><div class="modal-actions"><button type="submit">ذخیره تغییرات</button><button type="button" class="secondary" onclick="closeEditModal()">انصراف</button></div></form></div></div>
+<div id="permissionModal" class="modal-backdrop" role="dialog" aria-modal="true"><div class="modal"><h3>مدیریت مجوزهای کاربر</h3><div id="permissionFields" class="modal-grid"></div><div id="permissionMsg" class="modal-msg"></div><div class="modal-actions"><button type="button" onclick="savePermissions()">ذخیره مجوزها</button><button type="button" class="secondary" onclick="$('permissionModal').classList.remove('open')">انصراف</button></div></div></div>
+<div class="row"><button class="secondary" onclick="refreshAll()">به‌روزرسانی</button><button class="secondary" onclick="logout()">خروج</button><span class="muted"></span></div>
+</section></main>
+<script>
+let token=localStorage.getItem('k_token')||'', me=null, users=[], currentAccountId=null;
+const $=id=>document.getElementById(id);
+function switchTab(name){if(me&&me.permissions){let need={checks:'checks.view',customers:'customers.view',accounts:'accounts.view',reports:'reports.view',audit:'audit.view',users:'users.manage'}[name];if(need&&!me.permissions.includes(need))return;}document.querySelectorAll('.tab-panel').forEach(x=>x.classList.toggle('active',x.id==='tab-'+name));document.querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='checks')loadChecks();if(name==='customers')loadCustomers();if(name==='accounts')loadAccountCustomers();if(name==='alerts')loadDueAlerts();if(name==='reports'){loadReports();loadGuarantees();loadReplacements();}if(name==='audit')loadAudit();if(name==='users')loadAdminUsers();}
+function openRegisterModal(){$('formMsg').textContent='';$('registerModal').classList.add('open');setTimeout(()=>$('sayad').focus(),50)}
+function closeRegisterModal(){$('registerModal').classList.remove('open')}
+
+async function api(url,opts={}){opts.headers={...(opts.headers||{}),Authorization:'Bearer '+token};if(opts.body && !(opts.body instanceof FormData))opts.headers['Content-Type']='application/json';let r=await fetch(url,opts);let d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||'خطا در ارتباط با سرور');return d}
+async function doLogin(){try{let r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('username').value,password:$('password').value})});let d=await r.json();if(!r.ok)throw Error(d.detail);token=d.token;localStorage.setItem('k_token',token);await boot()}catch(e){$('loginMsg').textContent=e.message}}
+function logout(){token='';localStorage.removeItem('k_token');$('app').classList.add('hidden');$('login').classList.remove('hidden')}
+async function boot(){try{me=await api('/api/me');users=await api('/api/users');$('who').textContent=me.display_name+' | '+me.role;$('auditSection').style.display=me.permissions.includes('audit.view')?'block':'none';$('userAdminSection').style.display=me.permissions.includes('users.manage')?'block':'none';$('auditTab').style.display=me.permissions.includes('audit.view')?'flex':'none';$('usersTab').style.display=me.permissions.includes('users.manage')?'flex':'none';$('accountsTab').style.display=me.permissions.includes('accounts.view')?'flex':'none';$('reportsTab').style.display=me.permissions.includes('reports.view')?'flex':'none';$('tab-reports').style.display=me.permissions.includes('reports.view')?'':'none';if(me.permissions.includes('users.manage'))loadAdminUsers();$('recipient').innerHTML=(me.role==='operator'?users.filter(u=>u.username===me.username):users).map(u=>`<option value="${u.username}">${u.display_name}</option>`).join('');if(me.role==='operator'){$('direction').value='incoming';$('direction').disabled=true;$('direction').innerHTML='<option value="incoming">دریافتی</option>';$('checkType').innerHTML='<option value="normal">چک عادی</option>';$('checkType').disabled=true;}$('login').classList.add('hidden');$('app').classList.remove('hidden');await refreshAll();await loadReplacementOptions();if(me.role!=='operator'){await loadGuarantees();await loadReplacements()}}catch(e){logout();$('loginMsg').textContent=e.message}}
+async function refreshAll(){await loadChecks();let s=await api('/api/summary');let inc=0,out=0,total=0;s.groups.forEach(g=>{total+=g.n;if(g.direction==='incoming')inc+=g.n;else out+=g.n});$('incomingCount').textContent=inc.toLocaleString('fa-IR');$('outgoingCount').textContent=out.toLocaleString('fa-IR');$('totalCount').textContent=total.toLocaleString('fa-IR');$('dueCount').textContent=s.due_or_overdue.toLocaleString('fa-IR');$('soonCount').textContent=s.due_soon.toLocaleString('fa-IR');$('overdueCount').textContent=s.overdue.toLocaleString('fa-IR');await loadCustomers();await loadDueAlerts();if(me&&me.role==='manager')await loadAudit()}
+async function loadReplacementOptions(){try{let list=await api('/api/checks');let eligible=list.filter(c=>c.check_type!=='guarantee'&&!c.replaced_by_id&&!['replaced','paid','returned','cancelled'].includes(c.status));$('replacesCheck').innerHTML='<option value="">انتخاب چک قبلی...</option>'+eligible.map(c=>`<option value="${c.id}">${esc(c.party_name)} | ${esc(c.sayad_id)} | ${Number(c.amount).toLocaleString('fa-IR')} ریال</option>`).join('');}catch(e){}}
+function toggleReplacementField(){let is=$('checkType').value==='replacement';$('replacementField').style.display=is?'block':'none';$('replacesCheck').required=is;}
+async function loadGuarantees(){if(!token)return;try{let list=await api('/api/guarantees');$('guaranteeRows').innerHTML=list.length?`<tr><td colspan="6"><strong>تعداد: ${list.length.toLocaleString('fa-IR')} | مجموع مبلغ ضمانت‌ها: ${list.reduce((a,c)=>a+Number(c.amount||0),0).toLocaleString('fa-IR')} ریال</strong></td></tr>`+list.map(c=>`<tr><td>${esc(c.sayad_id)}</td><td>${Number(c.amount).toLocaleString('fa-IR')}</td><td>${toJalali(c.due_date)}</td><td>${esc(c.party_name)}</td><td>${c.direction==='incoming'?'دریافتی':'پرداختی'}</td><td>${statusFa(c.status)}</td></tr>`).join(''):'<tr><td colspan="6">چک ضمانتی ثبت نشده است.</td></tr>';}catch(e){$('guaranteeRows').innerHTML=`<tr><td colspan="6">${esc(e.message)}</td></tr>`;}}
+async function loadReplacements(){if(!token)return;try{let list=await api('/api/replacements');$('replacementRows').innerHTML=list.map(x=>`<tr><td>${esc(x.party_name)}</td><td>${esc(x.old_sayad_id)}</td><td>${Number(x.old_amount).toLocaleString('fa-IR')}</td><td>${esc(x.new_sayad_id)}</td><td>${Number(x.new_amount).toLocaleString('fa-IR')}</td><td>${toJalali(x.new_due_date)}</td></tr>`).join('')||'<tr><td colspan="6">هنوز چکی جایگزین نشده است.</td></tr>';}catch(e){$('replacementRows').innerHTML=`<tr><td colspan="6">${esc(e.message)}</td></tr>`;}}
+async function loadChecks(){if(!token)return;try{let p=new URLSearchParams({q:$('search').value||'',direction:$('filter').value||''});let list=await api('/api/checks?'+p);$('rows').innerHTML=list.map(c=>`<tr><td>${c.direction==='incoming'?'دریافتی':'پرداختی'}</td><td>${c.check_type==='guarantee'?'ضمانتی':c.replaces_check_id?'جایگزین':'عادی'}</td><td>${esc(c.sayad_id)}</td><td>${Number(c.amount).toLocaleString('fa-IR')}</td><td>${toJalali(c.due_date)}</td><td>${esc(c.party_name)}</td><td>${esc(c.recipient_user)}</td><td>${statusFa(c.status)}</td><td>${me.role==='operator'?'—':`<select ${c.status==='replaced'?'disabled':''} onchange="changeStatus(${c.id},this.value)"><option value="">انتخاب...</option>${[['registered','ثبت‌شده'],['held','نزد صندوق'],['endorsed','منتقل‌شده'],['deposited','واگذار به بانک'],['paid','وصول/پرداخت‌شده'],['returned','برگشتی'],['cancelled','ابطال‌شده']].map(x=>`<option value="${x[0]}" ${c.status===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`}</td><td>${me.role==='operator'?'—':`<button class="secondary smallbtn" ${c.status==='replaced'?'disabled':''} onclick="editCheck(${c.id})">ویرایش چک</button>`}</td></tr>`).join('')||'<tr><td colspan="10">هنوز چکی ثبت نشده است.</td></tr>'}catch(e){$('formMsg').textContent=e.message}}
+async function loadCustomers(){if(!token)return;try{let list=await api('/api/customers');$('customerRows').innerHTML=list.map(c=>{let cl='customer-'+c.risk;let label=({green:'خوش‌حساب',yellow:'نیازمند احتیاط',red:'پرریسک'})[c.risk];return `<tr class="${cl}"><td>${esc(c.name)}</td><td>${esc(c.phone||'—')}</td><td>${c.check_count}</td><td>${c.returned_count}</td><td>${c.overdue_count}</td><td>${Number(c.incoming_amount).toLocaleString('fa-IR')}</td><td><strong>${label}</strong></td><td>${esc(c.notes||'—')}<br>${me.role==='operator'?'':`<button class="secondary smallbtn" onclick="editCustomer(${c.id})">ویرایش پرونده</button>${me.role==='manager'?` <button class="danger smallbtn" onclick="mergeCustomer(${c.id})">ادغام تکراری</button>`:''}`}</td></tr>`}).join('')||'<tr><td colspan="8">هنوز مشتری ثبت نشده است؛ با ثبت چک، پرونده مشتری خودکار ساخته می‌شود.</td></tr>'}catch(e){$('formMsg').textContent=e.message}}
+async function mergeCustomer(id){try{let all=await api('/api/customers');let src=all.find(x=>x.id===id);let options=all.filter(x=>x.id!==id);if(!src||!options.length)throw Error('مشتری دیگری برای ادغام وجود ندارد');let name=prompt('نام دقیق مشتری مقصد را وارد کنید:\n'+options.map(x=>x.name).join('، '));if(!name)return;let dst=options.find(x=>x.name===name);if(!dst)throw Error('نام مقصد در فهرست نیست');if(!confirm('تمام چک‌ها و گردش حساب مشتری «'+src.name+'» به «'+dst.name+'» منتقل شود؟'))return;await api('/api/customers/'+id+'/merge/'+dst.id,{method:'POST'});await refreshAll();alert('ادغام انجام شد.');}catch(e){alert(e.message)}}
+let editKind=null, editRecordId=null, editRecord=null;
+function closeEditModal(){ $('editModal').classList.remove('open'); editKind=null; editRecordId=null; editRecord=null; }
+function openEditModal(kind,id,record,fields){editKind=kind;editRecordId=id;editRecord=record;$('editTitle').textContent=kind==='customer'?'ویرایش پرونده مشتری':'ویرایش اطلاعات چک';$('editMsg').textContent='';$('editFields').innerHTML=fields;$('editModal').classList.add('open');}
+async function editCustomer(id){try{let c=(await api('/api/customers')).find(x=>x.id===id);if(!c)throw Error('پرونده مشتری پیدا نشد');let fields=`<label>نام مشتری<input name="name" required maxlength="160" value="${esc(c.name)}"></label><label>شماره تماس<input name="phone" maxlength="40" value="${esc(c.phone||'')}"></label><label>وضعیت مشتری<select name="risk_override"><option value="auto" ${c.risk_override==='auto'?'selected':''}>خودکار بر اساس سوابق</option><option value="green" ${c.risk_override==='green'?'selected':''}>سبز - خوش‌حساب</option><option value="yellow" ${c.risk_override==='yellow'?'selected':''}>زرد - نیازمند احتیاط</option><option value="red" ${c.risk_override==='red'?'selected':''}>قرمز - پرریسک</option></select></label><label style="grid-column:1/-1">یادداشت و سوابق<textarea name="notes" rows="4" maxlength="3000">${esc(c.notes||'')}</textarea></label>`;openEditModal('customer',id,c,fields);}catch(e){alert(e.message)}}
+async function editCheck(id){try{let c=(await api('/api/checks')).find(x=>x.id===id);if(!c)throw Error('چک پیدا نشد');let due=toJalali(c.due_date);let fields=`<label>نوع چک<select name="direction"><option value="incoming" ${c.direction==='incoming'?'selected':''}>دریافتی</option><option value="outgoing" ${c.direction==='outgoing'?'selected':''}>پرداختی</option></select></label><label>شناسه صیادی<input name="sayad_id" required minlength="8" maxlength="32" value="${esc(c.sayad_id)}"></label><label>مبلغ (ریال)<input name="amount" required inputmode="numeric" value="${Number(c.amount).toLocaleString('fa-IR')}"></label><label>تاریخ سررسید شمسی<input name="due" required maxlength="10" placeholder="۱۴۰۵/۰۹/۲۵" value="${esc(due)}"></label><label>بانک<select name="bank">${bankOptions(c.bank)}</select></label><label>طرف معامله<input name="party_name" required maxlength="160" value="${esc(c.party_name)}"></label><label>دریافت‌کننده<select name="recipient_user">${users.map(u=>`<option value="${esc(u.username)}" ${u.username===c.recipient_user?'selected':''}>${esc(u.display_name)}</option>`).join('')}</select></label><label>توضیحات<input name="description" maxlength="2000" value="${esc(c.description||'')}"></label>`;openEditModal('check',id,c,fields);let amount=$('editFields').querySelector('[name=amount]');amount.addEventListener('input',formatAmountInput);let dueInput=$('editFields').querySelector('[name=due]');dueInput.addEventListener('input',formatJalaliInput);}catch(e){alert(e.message)}}
+function bankOptions(selected){let banks=['ملی','ملت','صادرات','تجارت','رفاه کارگران','سپهر','کشاورزی','مسکن','پست بانک','توسعه تعاون','صنعت و معدن','توسعه صادرات','پارسیان','پاسارگاد','سامان','اقتصاد نوین','کارآفرین','سینا','شهر','دی','آینده','ایران زمین','خاورمیانه','گردشگری','قوامین','مهر ایران','رسالت','ملل','سرمایه','حکمت ایرانیان','بانک مشترک ایران و ونزوئلا'];if(selected&&!banks.includes(selected))banks.unshift(selected);return '<option value="">انتخاب بانک</option>'+banks.map(b=>`<option value="${esc(b)}" ${selected===b?'selected':''}>${esc(b)}</option>`).join('')}
+$('editForm').addEventListener('submit',async e=>{e.preventDefault();let f=new FormData(e.target),v=Object.fromEntries(f.entries());$('editMsg').textContent='در حال ذخیره...';try{if(editKind==='customer'){await api('/api/customers/'+editRecordId,{method:'PATCH',body:JSON.stringify({name:v.name,phone:v.phone,notes:v.notes,risk_override:v.risk_override})});}else if(editKind==='user'){await api('/api/admin/users/'+encodeURIComponent(editRecordId),{method:'PATCH',body:JSON.stringify({username:v.username,display_name:v.display_name,role:v.role,active:v.active==='true',password:v.password||null})});closeEditModal();await loadAdminUsers();return;}else{let amount=Number(normalizeDigits(v.amount).replace(/[^0-9]/g,''));if(!Number.isSafeInteger(amount)||amount<=0)throw Error('مبلغ معتبر نیست');let due_date=jalaliToGregorian(normalizeDigits(v.due));await api('/api/checks/'+editRecordId,{method:'PATCH',body:JSON.stringify({direction:v.direction,sayad_id:v.sayad_id,amount,due_date,bank:v.bank,party_name:v.party_name,recipient_user:v.recipient_user,description:v.description})});}closeEditModal();await refreshAll();}catch(err){$('editMsg').textContent=err.message;}});
+function formatAmountInput(e){let el=e.target,raw=normalizeDigits(el.value).replace(/[^0-9]/g,'');el.value=raw?Number(raw).toLocaleString('fa-IR'):'';}
+function formatJalaliInput(e){let v=normalizeDigits(e.target.value).replace(/[^0-9]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,4)+'/'+v.slice(4);if(v.length>7)v=v.slice(0,7)+'/'+v.slice(7,9);e.target.value=v;}
+['reportFrom','reportTo'].forEach(id=>$(id).addEventListener('input',formatJalaliInput));
+
+function toggleAccountFields(){let payment=$('accountEntryType').value==='payment';$('accountMethodWrap').style.display=payment?'block':'none';$('accountCheckWrap').style.display=payment&&$('accountMethod').value==='check'?'block':'none';}
+function accountMethodFa(m){return ({cash:'نقدی',card_transfer:'کارت‌به‌کارت',bank_transfer:'انتقال بانکی',check:'چک دریافتی'})[m]||'—'}
+async function loadAccountCustomers(){if(!token||!me||!['manager','accounting'].includes(me.role))return;try{let list=await api('/api/accounts/customers');$('accountCustomerRows').innerHTML=list.map(c=>`<tr><td>${esc(c.name)}</td><td>${Number(c.total_charges).toLocaleString('fa-IR')}</td><td>${Number(c.total_payments).toLocaleString('fa-IR')}</td><td><strong style="color:${Number(c.balance)>0?'#b3261e':Number(c.balance)<0?'#187747':'inherit'}">${Number(c.balance).toLocaleString('fa-IR')}</strong></td><td>${Number(c.entry_count).toLocaleString('fa-IR')}</td><td><button class="secondary smallbtn" onclick="viewAccount(${c.id})">مشاهده گردش</button></td></tr>`).join('')||'<tr><td colspan="6">مشتری‌ای ثبت نشده است.</td></tr>';$('accountCustomer').innerHTML='<option value="">انتخاب مشتری...</option>'+list.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');let todayISO=new Date().toISOString().slice(0,10);$('accountDate').value=toJalali(todayISO);await loadAccountCheckOptions();}catch(e){$('accountEntryMsg').textContent=e.message;}}
+async function loadAccountCheckOptions(){try{let list=await api('/api/checks?direction=incoming');let eligible=list.filter(c=>c.check_type==='normal'&&!['replaced','returned','cancelled'].includes(c.status)&&!c.replaced_by_id);$('accountCheck').innerHTML='<option value="">انتخاب چک...</option>'+eligible.map(c=>`<option value="${c.id}" data-amount="${c.amount}" data-party="${esc(c.party_name)}">${esc(c.party_name)} | ${esc(c.sayad_id)} | ${Number(c.amount).toLocaleString('fa-IR')} ریال</option>`).join('');}catch(e){}}
+async function viewAccount(id){try{if(!id)return;currentAccountId=Number(id);let d=await api('/api/accounts/'+id);$('accountDetail').style.display='block';$('accountDetailTitle').textContent='گردش حساب: '+d.customer.name;$('accountBalance').textContent='مانده کل: '+Number(d.balance).toLocaleString('fa-IR')+' ریال';$('accountCustomer').value=String(id);renderAccountStatement(d);$('accountDetail').scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){alert(e.message)}}
+function accountRange(){let from=normalizeDigits($('accountFrom').value||'').trim(),to=normalizeDigits($('accountTo').value||'').trim();const cv=v=>{if(!v)return '';let m=v.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);if(!m)throw Error('تاریخ را به شکل سال/ماه/روز وارد کنید');let jy=+m[1],jm=+m[2],jd=+m[3];if(jm<1||jm>12||jd<1||jd>(jm<=6?31:jm<=11?30:30))throw Error('تاریخ شمسی نامعتبر است');return jalaliToGregorian(`${jy}/${String(jm).padStart(2,'0')}/${String(jd).padStart(2,'0')}`)};return {from:cv(from),to:cv(to)}}
+function renderAccountStatement(d){let range;try{range=accountRange()}catch(e){$('accountStatementSummary').textContent=e.message;return}if(range.from&&range.to&&range.from>range.to){$('accountStatementSummary').textContent='تاریخ شروع نباید بعد از تاریخ پایان باشد.';return}let all=[...d.entries].sort((a,b)=>a.entry_date.localeCompare(b.entry_date)||Number(a.id)-Number(b.id));let opening=all.filter(e=>range.from&&e.entry_date<range.from).reduce((a,e)=>a+(e.entry_type==='charge'?1:-1)*Number(e.amount),0);let rows=all.filter(e=>(!range.from||e.entry_date>=range.from)&&(!range.to||e.entry_date<=range.to));let bal=opening,charges=0,payments=0;rows.forEach(e=>{let amount=Number(e.amount);if(e.entry_type==='charge'){charges+=amount;bal+=amount}else{payments+=amount;bal-=amount}e._running=bal});$('accountEntryRows').innerHTML=rows.map(e=>`<tr><td>${toJalali(e.entry_date)}</td><td>${e.entry_type==='charge'?'بدهکار / فروش':'بستانکار / تسویه'}</td><td>${e.entry_type==='charge'?Number(e.amount).toLocaleString('fa-IR'):'—'}</td><td>${e.entry_type==='payment'?Number(e.amount).toLocaleString('fa-IR'):'—'}</td><td><strong>${Number(e._running).toLocaleString('fa-IR')}</strong></td><td>${e.entry_type==='charge'?'—':accountMethodFa(e.payment_method)}</td><td>${esc(e.sayad_id||'—')}</td><td>${esc(e.description||'—')}</td><td>${esc(e.display_name||e.created_by)}</td></tr>`).join('')||'<tr><td colspan="9">گردشی در این بازه وجود ندارد.</td></tr>';$('accountStatementSummary').textContent=`مانده اول دوره: ${opening.toLocaleString('fa-IR')} ریال | جمع بدهکار: ${charges.toLocaleString('fa-IR')} ریال | جمع بستانکار: ${payments.toLocaleString('fa-IR')} ریال | مانده پایان دوره: ${bal.toLocaleString('fa-IR')} ریال`;$('accountBalance').textContent='مانده پایان دوره: '+bal.toLocaleString('fa-IR')+' ریال';}
+function clearAccountDates(){$('accountFrom').value='';$('accountTo').value='';if(currentAccountId)viewAccount(currentAccountId)}
+async function downloadFile(url,filename,msgId){try{const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.detail||'دریافت فایل ناموفق بود')}const blob=await r.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=objectUrl;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);if(msgId)$(msgId).textContent='فایل Excel آماده شد.';}catch(e){if(msgId)$(msgId).textContent=e.message;else alert(e.message)}}
+function downloadAllAccountBalances(){downloadFile('/api/accounts/export/balances.xlsx','مانده-حساب-همه-مشتریان.xlsx','accountEntryMsg')}
+function downloadCurrentAccountXlsx(){if(!currentAccountId)return;try{const r=accountRange();if(r.from&&r.to&&r.from>r.to)throw Error('تاریخ شروع نباید بعد از پایان باشد');const q=new URLSearchParams();if(r.from)q.set('from_date',r.from);if(r.to)q.set('to_date',r.to);downloadFile('/api/accounts/'+currentAccountId+'/export.xlsx'+(q.toString()?'?'+q:''),'گردش-حساب-مشتری.xlsx','accountStatementSummary')}catch(e){$('accountStatementSummary').textContent=e.message}}
+
+async function printAccountStatement(){if(!currentAccountId)return;const win=window.open('','_blank');if(!win){alert('اجازه بازشدن پنجره چاپ را بدهید');return}try{let d=await api('/api/accounts/'+currentAccountId);let range=accountRange();if(range.from&&range.to&&range.from>range.to)throw Error('تاریخ شروع نباید بعد از تاریخ پایان باشد');let all=[...d.entries].sort((a,b)=>a.entry_date.localeCompare(b.entry_date)||Number(a.id)-Number(b.id));let opening=all.filter(e=>range.from&&e.entry_date<range.from).reduce((a,e)=>a+(e.entry_type==='charge'?1:-1)*Number(e.amount),0);let rows=all.filter(e=>(!range.from||e.entry_date>=range.from)&&(!range.to||e.entry_date<=range.to));let bal=opening,charges=0,payments=0;let tr=rows.map((e,i)=>{let charge=e.entry_type==='charge'?Number(e.amount):0,payment=e.entry_type==='payment'?Number(e.amount):0;charges+=charge;payments+=payment;bal+=charge-payment;return `<tr><td>${i+1}</td><td>${toJalali(e.entry_date)}</td><td>${charge?charge.toLocaleString('fa-IR'):'—'}</td><td>${payment?payment.toLocaleString('fa-IR'):'—'}</td><td>${bal.toLocaleString('fa-IR')}</td><td>${e.entry_type==='charge'?'فروش / بدهی':accountMethodFa(e.payment_method)}</td><td>${esc(e.sayad_id||'—')}</td><td>${esc(e.description||'—')}</td><td>${esc(e.display_name||e.created_by)}</td></tr>`}).join('');let period=(range.from?toJalali(range.from):'ابتدای سوابق')+' تا '+(range.to?toJalali(range.to):'امروز');win.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>صورت‌حساب مشتری</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:22px;color:#172b3a}.letterhead{text-align:center;border:2px solid #24516a;border-radius:8px;padding:12px 10px 9px;margin-bottom:18px;background:linear-gradient(110deg,#f0f7fb,#ffffff)}.letterhead .company{font-size:19px;font-weight:bold;color:#173f59}.letterhead .system{font-size:11px;color:#527286;margin-top:5px}.letterhead .rule{height:3px;margin:10px 0 0;background:linear-gradient(90deg,#168f91,#2c76b8,#e0a52e);border-radius:3px}h2,p{text-align:center}.summary{margin:18px 0;line-height:2;font-weight:bold}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #999;padding:6px;text-align:right}th{background:#e8eff3}.sign{display:flex;justify-content:space-between;margin-top:55px}@media print{body{margin:10mm}}
+/* نسخه ۱.۸: انتقال نوار تب‌ها به سمت راست و کاهش پهنا */
+.workspace-main{min-width:0}
+.tab-panel>.card,.tab-panel>section.card{position:relative;overflow:hidden}
+.tab-panel>.card:before,.tab-panel>section.card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#17b7a5,#3d82c4,#8a78d6);opacity:.9}
+.tab-panel .card .row h2,.tab-panel .card>h2{display:flex;align-items:center;gap:9px}
+.tab-panel .card .row h2:before,.tab-panel .card>h2:before{content:"";display:inline-block;width:7px;height:20px;border-radius:8px;background:linear-gradient(180deg,#20b8a8,#4589c8);box-shadow:0 3px 8px #1a9f9833}
+.tab-panel .card .card{background:linear-gradient(135deg,#f8fbff,#f1f7fc);border-color:#e0eaf4;box-shadow:inset 0 1px #fff,0 5px 16px #284d6b0a}
+.tab-panel .stat{border-top:3px solid #1ba99d}
+.tab-panel .tablewrap{box-shadow:0 4px 14px #284d6b08}
+.tab-panel .tablewrap table thead th{background:linear-gradient(180deg,#f1f6fc,#eaf1f8)}
+.tab-panel label{color:#526783}
+.tab-panel input,.tab-panel select,.tab-panel textarea{background:#fcfdff}
+.tab-panel button:not(.secondary):not(.danger){background:linear-gradient(120deg,#128f91,#1bb5a5)}
+.tab-panel .pill{border:1px solid #d5efea}
+@media(min-width:1200px){.stat{min-height:82px}.stat b{font-size:20px}}
+@media(max-width:1180px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.app-shell{display:flex;flex-direction:column;gap:10px}.sidebar{width:100%;padding:8px 9px}.workspace-main{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+@media(max-width:760px){
+  body>header{padding:8px 12px!important;min-height:0;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  body>header h1{font-size:15px!important;line-height:1.35}
+  body>header>div:first-child{gap:1px!important;min-width:0}
+  body>header>div:first-child>div{font-size:10px!important}
+  #who{font-size:10px!important;text-align:left;max-width:42%;overflow-wrap:anywhere}
+  main{padding:8px!important;margin:8px auto!important}
+  .sidebar{padding:7px 8px!important}
+  .brand-mark{padding:2px 3px 6px!important}
+  .tabbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important;overflow:visible!important;white-space:normal!important;padding:5px 0 0!important;margin:4px 0 0!important}
+  .tabbtn{min-width:0!important;width:100%!important;min-height:34px;padding:5px 3px!important;justify-content:center;text-align:center!important;white-space:normal!important;font-size:10px!important;line-height:1.25;border-radius:8px!important}
+  .tabbtn.active{box-shadow:0 2px 6px #10a99a33!important}
+  .workspace-main>.grid{gap:5px!important;margin-bottom:7px!important}
+  .workspace-main>.grid>.stat{min-height:42px!important;padding:5px 6px!important;font-size:10px!important}
+  .workspace-main>.grid>.stat b{font-size:15px!important}
+  .register-trigger>button{padding:6px 9px!important;font-size:11px!important}
+}
+@media(max-width:390px){.tabbar{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tabbtn{font-size:9px!important;padding:5px 2px!important}body>header h1{font-size:13px!important}}
+
+</style></head><body><div class="letterhead"><div class="company">شرکت تعاونی و معدنی زرین ماسه</div><div class="system">سامانه خزانه چک معدن</div><div class="rule"></div></div><h2>صورت‌حساب مشتری</h2><p><b>مشتری:</b> ${esc(d.customer.name)} &nbsp; <b>تلفن:</b> ${esc(d.customer.phone||'—')}</p><p><b>بازه:</b> ${esc(period)}</p><p class="summary">مانده اول دوره: ${opening.toLocaleString('fa-IR')} ریال<br>جمع بدهکار: ${charges.toLocaleString('fa-IR')} ریال | جمع بستانکار: ${payments.toLocaleString('fa-IR')} ریال<br>مانده پایان دوره: ${bal.toLocaleString('fa-IR')} ریال</p><table><thead><tr><th>ردیف</th><th>تاریخ</th><th>بدهکار (ریال)</th><th>بستانکار (ریال)</th><th>مانده (ریال)</th><th>نوع / روش</th><th>شناسه چک</th><th>شرح</th><th>ثبت‌کننده</th></tr></thead><tbody>${tr||'<tr><td colspan="9">گردشی در این بازه وجود ندارد.</td></tr>'}</tbody></table><div class="sign"><span>امضای حسابداری: ....................</span><span>تأیید مشتری: ....................</span></div><script>window.onload=()=>window.print();<\/script></body></html>`);win.document.close()}catch(e){win.close();alert(e.message)}}
+$('accountAmount').addEventListener('input',e=>{let raw=normalizeDigits(e.target.value).replace(/[^0-9]/g,'');e.target.value=raw?Number(raw).toLocaleString('fa-IR'):'';});
+$('accountCheck').addEventListener('change',()=>{let op=$('accountCheck').selectedOptions[0];if(op&&op.dataset.amount)$('accountAmount').value=Number(op.dataset.amount).toLocaleString('fa-IR');});
+$('accountCustomer').addEventListener('change',()=>{let id=$('accountCustomer').value;if(id){let op=$('accountCustomer').selectedOptions[0];let customerName=op.textContent;let checkOpts=[...$('accountCheck').options];checkOpts.forEach(o=>{if(o.value)o.hidden=o.dataset.party!==customerName;});}else [...$('accountCheck').options].forEach(o=>o.hidden=false);});
+$('accountDate').addEventListener('input',formatJalaliInput);
+$('accountEntryForm').addEventListener('submit',async e=>{e.preventDefault();$('accountEntryMsg').textContent='در حال ثبت...';try{let amount=Number(normalizeDigits($('accountAmount').value).replace(/[^0-9]/g,''));if(!Number.isSafeInteger(amount)||amount<=0)throw Error('مبلغ معتبر وارد کنید');let entry_date=jalaliToGregorian(normalizeDigits($('accountDate').value).replace(/-/g,'/'));let method=$('accountEntryType').value==='payment'?$('accountMethod').value:'';let body={customer_id:Number($('accountCustomer').value),entry_type:$('accountEntryType').value,amount,payment_method:method,check_id:method==='check'?Number($('accountCheck').value)||null:null,description:$('accountDescription').value,entry_date};if(!body.customer_id)throw Error('مشتری را انتخاب کنید');await api('/api/accounts/entries',{method:'POST',body:JSON.stringify(body)});$('accountEntryMsg').textContent='گردش حساب ثبت شد.';$('accountAmount').value='';$('accountDescription').value='';await loadAccountCustomers();await viewAccount(body.customer_id);}catch(err){$('accountEntryMsg').textContent=err.message;}});
+
+let permissionUser=null;
+async function managePermissions(username){try{permissionUser=username;let [catalog,current]=await Promise.all([api('/api/admin/permissions'),api('/api/admin/users/'+encodeURIComponent(username)+'/permissions')]);$('permissionFields').innerHTML=catalog.map(x=>`<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-perm="${esc(x.key)}" ${current.permissions.includes(x.key)?'checked':''} style="width:auto;margin:0">${esc(x.label)}</label>`).join('');$('permissionMsg').textContent='';$('permissionModal').classList.add('open');}catch(e){alert(e.message)}}
+async function savePermissions(){try{let permissions=[...$('permissionFields').querySelectorAll('[data-perm]:checked')].map(x=>x.dataset.perm);await api('/api/admin/users/'+encodeURIComponent(permissionUser)+'/permissions',{method:'PUT',body:JSON.stringify({permissions})});$('permissionMsg').textContent='مجوزها با موفقیت ذخیره شد.';$('permissionModal').classList.remove('open');}catch(e){$('permissionMsg').textContent=e.message}}
+async function loadAdminUsers(){if(!me||me.role!=='manager')return;try{let list=await api('/api/admin/users');$('adminUserRows').innerHTML=list.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.display_name)}</td><td>${({manager:'مدیر معدن',accounting:'حسابداری',operator:'اپراتور باسکول'})[u.role]||u.role}</td><td>${u.active?'فعال':'غیرفعال'}</td><td><button class="secondary smallbtn" onclick="editUser('${esc(u.username)}')">ویرایش</button> <button class="secondary smallbtn" onclick="managePermissions('${esc(u.username)}')">مجوزها</button></td></tr>`).join('')||'<tr><td colspan="5">کاربری ثبت نشده است.</td></tr>';}catch(e){$('adminUserRows').innerHTML=`<tr><td colspan="5">${esc(e.message)}</td></tr>`}}
+async function editUser(username){try{let list=await api('/api/admin/users');let u=list.find(x=>x.username===username);if(!u)throw Error('کاربر پیدا نشد');let fields=`<label>نام کاربری انگلیسی<input name="username" required minlength="3" pattern="[A-Za-z0-9_.-]+" value="${esc(u.username)}" autocomplete="off"></label><label>نام نمایشی<input name="display_name" required maxlength="100" value="${esc(u.display_name)}"></label><label>نقش<select name="role"><option value="manager" ${u.role==='manager'?'selected':''}>مدیر معدن</option><option value="accounting" ${u.role==='accounting'?'selected':''}>حسابداری</option><option value="operator" ${u.role==='operator'?'selected':''}>اپراتور باسکول</option></select></label><label>وضعیت حساب<select name="active"><option value="true" ${u.active?'selected':''}>فعال</option><option value="false" ${!u.active?'selected':''}>غیرفعال</option></select></label><label style="grid-column:1/-1">گذرواژه جدید (برای عدم تغییر خالی بگذارید)<input name="password" type="password" minlength="8" autocomplete="new-password"></label>`;openEditModal('user',username,u,fields);}catch(e){alert(e.message)}}
+$('newUserForm').addEventListener('submit',async e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target).entries());$('userCreateMsg').textContent='در حال ایجاد...';try{await api('/api/admin/users',{method:'POST',body:JSON.stringify(v)});e.target.reset();$('userCreateMsg').textContent='کاربر با موفقیت ایجاد شد.';await loadAdminUsers();users=await api('/api/users');$('recipient').innerHTML=users.map(u=>`<option value="${esc(u.username)}">${esc(u.display_name)}</option>`).join('');}catch(err){$('userCreateMsg').textContent=err.message;}});
+async function loadAudit(){if(!token||!me||me.role!=='manager')return;try{let list=await api('/api/audit?limit=100');$('auditRows').innerHTML=list.map(x=>`<tr><td>${`${toJalali((x.created_at_local||x.created_at).slice(0,10))} ${(x.created_at_local||x.created_at).slice(11,19)}`}</td><td>${esc(x.display_name)} (${esc(x.username)})</td><td>${esc(x.action)}</td><td>${({check:'چک',customer:'مشتری',account_entry:'گردش حساب',user:'کاربر'})[x.entity_type]||esc(x.entity_type||'سایر')}</td><td>${x.entity_id||'—'}</td><td style="max-width:320px;white-space:normal">${esc(x.details||'—')}</td></tr>`).join('')||'<tr><td colspan="6">هنوز فعالیتی ثبت نشده است.</td></tr>'}catch(e){$('auditRows').innerHTML=`<tr><td colspan="6">${esc(e.message)}</td></tr>`}}
+
+function reportDateParams(){let from=$('reportFrom').value.trim(),to=$('reportTo').value.trim(),paymentStatus=$('reportPaymentStatus')?.value||'all';let p=new URLSearchParams();if(from)p.set('from_date',jalaliToGregorian(normalizeDigits(from)));if(to)p.set('to_date',jalaliToGregorian(normalizeDigits(to)));p.set('payment_status',paymentStatus);return {query:p.toString(),from,to,paymentStatus};}
+function clearReportDates(){$('reportFrom').value='';$('reportTo').value='';loadReports();}
+async function loadReports(){try{const f=reportDateParams();$('reportMsg').textContent='در حال تهیه گزارش...';const r=await api('/api/reports'+(f.query?'?'+f.query:''));const o=r.overall||{};$('rCount').textContent=Number(o.count||0).toLocaleString('fa-IR');$('rIncoming').textContent=Number(o.incoming_amount||0).toLocaleString('fa-IR');$('rOutgoing').textContent=Number(o.outgoing_amount||0).toLocaleString('fa-IR');$('rReturned').textContent=Number(o.returned_count||0).toLocaleString('fa-IR');$('rOverdue').textContent=Number(o.overdue_count||0).toLocaleString('fa-IR');$('reportStatusRows').innerHTML=(r.statuses||[]).map(x=>`<tr><td>${statusFa(x.status)}</td><td>${Number(x.count).toLocaleString('fa-IR')}</td><td>${Number(x.amount).toLocaleString('fa-IR')}</td></tr>`).join('')||'<tr><td colspan="3">اطلاعاتی برای گزارش وجود ندارد.</td></tr>';$('reportCustomerRows').innerHTML=(r.customers||[]).map(x=>`<tr><td>${esc(x.party_name)}</td><td>${Number(x.count).toLocaleString('fa-IR')}</td><td>${Number(x.incoming_amount).toLocaleString('fa-IR')}</td><td>${Number(x.outgoing_amount).toLocaleString('fa-IR')}</td><td>${Number(x.returned_count||0).toLocaleString('fa-IR')}</td></tr>`).join('')||'<tr><td colspan="5">اطلاعاتی برای گزارش وجود ندارد.</td></tr>';$('reportMsg').textContent=`گزارش شامل ${Number(o.count||0).toLocaleString('fa-IR')} چک است.`;}catch(e){$('reportMsg').textContent=e.message;$('reportStatusRows').innerHTML=`<tr><td colspan="3">${esc(e.message)}</td></tr>`;}}
+async function downloadReportXlsx(){try{const f=reportDateParams();const r=await fetch('/api/reports/export.xlsx'+(f.query?'?'+f.query:''),{headers:{Authorization:'Bearer '+token}});if(!r.ok){let d=await r.json().catch(()=>({}));throw Error(d.detail||'دریافت فایل اکسل ناموفق بود');}const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='گزارش-خزانه-چک.xlsx';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$('reportMsg').textContent='فایل Excel آماده شد.';}catch(e){$('reportMsg').textContent=e.message;}}
+async function printReportPdf(){const win=window.open('','_blank');if(!win){$('reportMsg').textContent='پنجره چاپ مسدود شد؛ اجازه بازشدن پنجره را بدهید.';return;}try{const f=reportDateParams();const r=await api('/api/reports/rows'+(f.query?'?'+f.query:''));const rows=r;const range=(f.from||'ابتدای سوابق')+' تا '+(f.to||'انتهای سوابق');const paymentLabel={all:'همه چک‌ها',paid:'چک‌های وصول‌شده',unpaid:'چک‌های وصول‌نشده'}[f.paymentStatus]||'همه چک‌ها';const total=rows.reduce((a,x)=>a+Number(x.amount||0),0);const tr=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${x.direction==='incoming'?'دریافتی':'پرداختی'}</td><td>${esc(x.sayad_id)}</td><td>${esc(x.check_serial||'—')}</td><td>${Number(x.amount).toLocaleString('fa-IR')}</td><td>${toJalali(x.due_date)}</td><td>${esc(x.bank)}</td><td>${esc(x.party_name)}</td><td>${statusFa(x.status)}</td><td>${esc(x.recipient_user)}</td></tr>`).join('');win.document.write(`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>گزارش خزانه چک معدن</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#172b3a}.letterhead{text-align:center;border:2px solid #24516a;border-radius:8px;padding:12px 10px 9px;margin-bottom:18px;background:linear-gradient(110deg,#f0f7fb,#ffffff)}.letterhead .company{font-size:19px;font-weight:bold;color:#173f59}.letterhead .system{font-size:11px;color:#527286;margin-top:5px}.letterhead .rule{height:3px;margin:10px 0 0;background:linear-gradient(90deg,#168f91,#2c76b8,#e0a52e);border-radius:3px}h2{text-align:center}p{text-align:center}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #999;padding:6px;text-align:right}th{background:#e8eff3}.summary{margin:16px 0;font-weight:bold}@media print{body{margin:10mm}button{display:none}}
+/* نسخه ۱.۸: انتقال نوار تب‌ها به سمت راست و کاهش پهنا */
+.workspace-main{min-width:0}
+.tab-panel>.card,.tab-panel>section.card{position:relative;overflow:hidden}
+.tab-panel>.card:before,.tab-panel>section.card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#17b7a5,#3d82c4,#8a78d6);opacity:.9}
+.tab-panel .card .row h2,.tab-panel .card>h2{display:flex;align-items:center;gap:9px}
+.tab-panel .card .row h2:before,.tab-panel .card>h2:before{content:"";display:inline-block;width:7px;height:20px;border-radius:8px;background:linear-gradient(180deg,#20b8a8,#4589c8);box-shadow:0 3px 8px #1a9f9833}
+.tab-panel .card .card{background:linear-gradient(135deg,#f8fbff,#f1f7fc);border-color:#e0eaf4;box-shadow:inset 0 1px #fff,0 5px 16px #284d6b0a}
+.tab-panel .stat{border-top:3px solid #1ba99d}
+.tab-panel .tablewrap{box-shadow:0 4px 14px #284d6b08}
+.tab-panel .tablewrap table thead th{background:linear-gradient(180deg,#f1f6fc,#eaf1f8)}
+.tab-panel label{color:#526783}
+.tab-panel input,.tab-panel select,.tab-panel textarea{background:#fcfdff}
+.tab-panel button:not(.secondary):not(.danger){background:linear-gradient(120deg,#128f91,#1bb5a5)}
+.tab-panel .pill{border:1px solid #d5efea}
+@media(min-width:1200px){.stat{min-height:82px}.stat b{font-size:20px}}
+@media(max-width:1180px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.app-shell{display:flex;flex-direction:column;gap:10px}.sidebar{width:100%;padding:8px 9px}.workspace-main{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* نسخه ۱.۹: اصلاح قطعی جای نوار از دید کاربر و رنگ‌بندی صفحات */
+.app-shell{grid-template-columns:176px minmax(0,1fr)!important;direction:rtl!important}
+.sidebar{grid-column:1!important;grid-row:1!important;width:176px;}
+.workspace-main{grid-column:2!important;grid-row:1!important;}
+@media(max-width:980px) and (min-width:761px){.app-shell{grid-template-columns:164px minmax(0,1fr)!important}.sidebar{width:164px;padding:12px 7px}}
+/* کارت‌ها و بخش‌های داخلی با رنگ‌های ملایم و متفاوت */
+.tab-panel{animation:panelIn .22s ease-out}
+@keyframes panelIn{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.tab-panel>section.card{background:linear-gradient(145deg,#ffffff 0%,#f8fbff 100%);border-color:#dce7f2;box-shadow:0 10px 28px #1a35500d}
+.tab-panel>section.card:after{content:"";position:absolute;inset:5px 5px auto auto;width:76px;height:76px;border-radius:0 13px 0 76px;background:linear-gradient(135deg,#21b7a510,#5689d010);pointer-events:none}
+.tab-panel h2{color:#183858}
+.tab-panel h3{color:#246078}
+.tab-panel .card .card{background:linear-gradient(135deg,#f0f8ff 0%,#f2fbf9 100%);border:1px solid #dcece9;border-radius:14px}
+.tab-panel .tablewrap{background:#fff;border:1px solid #dfe8f1;border-radius:13px;overflow:auto}
+.tab-panel table thead th{background:linear-gradient(100deg,#eaf3fb,#e9f7f5);color:#254c69;border-bottom:1px solid #d5e5ee}
+.tab-panel tbody tr:nth-child(even){background:#f8fbfe}
+.tab-panel tbody tr:hover{background:#eaf7f5}
+.tab-panel label{display:block;color:#365875;font-weight:600}
+.tab-panel input,.tab-panel select,.tab-panel textarea{background:linear-gradient(180deg,#fff,#f8fbff);border-color:#d5e2ef}
+.tab-panel input:focus,.tab-panel select:focus,.tab-panel textarea:focus{background:#fff;border-color:#27a99e;box-shadow:0 0 0 3px #27a99e1c}
+.tab-panel .stat{background:linear-gradient(145deg,#fff,#edf7fb);border:1px solid #dceaf1;border-top:3px solid #21a99e}
+.tab-panel button.secondary{background:linear-gradient(120deg,#edf3fb,#e5f4f2);color:#24516a;border:1px solid #d8e6ee}
+#tab-customers>section.card{background:linear-gradient(145deg,#fff 0%,#f3fbf7 100%)}
+#tab-accounts>section.card{background:linear-gradient(145deg,#fff 0%,#f2f7ff 100%)}
+#tab-alerts>section.card{background:linear-gradient(145deg,#fff 0%,#fff9ed 100%)}
+#tab-reports>section.card{background:linear-gradient(145deg,#fff 0%,#f7f4ff 100%)}
+#tab-users>section.card,#tab-audit>section.card{background:linear-gradient(145deg,#fff 0%,#f2f8fc 100%)}
+@media(max-width:760px){.app-shell{display:flex!important;flex-direction:column;gap:13px}.sidebar{width:100%!important;grid-column:auto!important;grid-row:auto!important}.workspace-main{width:100%;grid-column:auto!important;grid-row:auto!important}}
+
+/* نسخه ۱.۱۱: فشرده‌سازی واقعی کارت‌های اطلاع‌رسانی بالای میزکار */
+.workspace-main>.grid{gap:7px!important;margin-bottom:11px!important;align-items:stretch}
+.workspace-main>.grid>.stat{min-height:58px!important;height:auto!important;padding:6px 8px!important;border-radius:10px!important;font-size:10.5px!important;line-height:1.35!important;box-shadow:0 3px 10px #1a355009!important}
+.workspace-main>.grid>.stat b{font-size:16px!important;line-height:1.15!important;margin-top:3px!important}
+@media(max-width:1180px){.workspace-main>.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){.workspace-main>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+
+@media(max-width:760px){
+  body>header{padding:8px 12px!important;min-height:0;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  body>header h1{font-size:15px!important;line-height:1.35}
+  body>header>div:first-child{gap:1px!important;min-width:0}
+  body>header>div:first-child>div{font-size:10px!important}
+  #who{font-size:10px!important;text-align:left;max-width:42%;overflow-wrap:anywhere}
+  main{padding:8px!important;margin:8px auto!important}
+  .sidebar{padding:7px 8px!important}
+  .brand-mark{padding:2px 3px 6px!important}
+  .tabbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important;overflow:visible!important;white-space:normal!important;padding:5px 0 0!important;margin:4px 0 0!important}
+  .tabbtn{min-width:0!important;width:100%!important;min-height:34px;padding:5px 3px!important;justify-content:center;text-align:center!important;white-space:normal!important;font-size:10px!important;line-height:1.25;border-radius:8px!important}
+  .tabbtn.active{box-shadow:0 2px 6px #10a99a33!important}
+  .workspace-main>.grid{gap:5px!important;margin-bottom:7px!important}
+  .workspace-main>.grid>.stat{min-height:42px!important;padding:5px 6px!important;font-size:10px!important}
+  .workspace-main>.grid>.stat b{font-size:15px!important}
+  .register-trigger>button{padding:6px 9px!important;font-size:11px!important}
+}
+@media(max-width:390px){.tabbar{grid-template-columns:repeat(3,minmax(0,1fr))!important}.tabbtn{font-size:9px!important;padding:5px 2px!important}body>header h1{font-size:13px!important}}
+
+</style></head><body><div class="letterhead"><div class="company">شرکت تعاونی و معدنی زرین ماسه</div><div class="system">سامانه خزانه چک معدن</div><div class="rule"></div></div><h2>گزارش خزانه چک معدن</h2><p>بازه سررسید: ${esc(range)}</p><p>نوع گزارش: ${esc(paymentLabel)}</p><p class="summary">تعداد چک: ${rows.length.toLocaleString('fa-IR')} | مجموع مبالغ: ${total.toLocaleString('fa-IR')} ریال</p><table><thead><tr><th>ردیف</th><th>نوع</th><th>شناسه صیادی</th><th>شماره سریال</th><th>مبلغ (ریال)</th><th>سررسید</th><th>بانک</th><th>طرف معامله</th><th>وضعیت</th><th>دریافت‌کننده</th></tr></thead><tbody>${tr||'<tr><td colspan="10">موردی برای نمایش وجود ندارد.</td></tr>'}</tbody></table><scr`+`ipt>window.onload=()=>window.print();</scr`+`ipt></body></html>`);win.document.close();$('reportMsg').textContent='در پنجره چاپ، گزینه ذخیره به‌صورت PDF را انتخاب کن.';}catch(e){win.close();$('reportMsg').textContent=e.message;}}
+
+async function loadDueAlerts(){try{let list=await api('/api/checks');let today=new Date();today.setHours(0,0,0,0);let active=list.filter(c=>c.check_type!=='guarantee'&&c.status!=='replaced'&&!['paid','returned','cancelled'].includes(c.status)).map(c=>({...c,days:Math.round((new Date(c.due_date+'T00:00:00')-today)/86400000)})).filter(c=>c.days<=3).sort((a,b)=>a.days-b.days);$('dueAlerts').innerHTML=active.map(c=>{let cls=c.days<0?'alert-red':'alert-yellow';let msg=c.days<0?`${Math.abs(c.days)} روز از سررسید گذشته`:c.days===0?'امروز سررسید می‌شود':`${c.days} روز تا سررسید مانده`;return `<div class="${cls}"><strong>${esc(c.party_name)}</strong> — ${Number(c.amount).toLocaleString('fa-IR')} ریال — ${toJalali(c.due_date)} — ${msg}</div>`}).join('')||'در سه روز آینده چک سررسیدشونده یا چک سررسیدگذشته تعیین‌تکلیف‌نشده‌ای وجود ندارد.'}catch(e){$('dueAlerts').textContent=e.message}}
+function statusFa(s){return ({registered:'ثبت‌شده',held:'نزد صندوق',endorsed:'منتقل‌شده',deposited:'واگذار به بانک',paid:'وصول/پرداخت‌شده',returned:'برگشتی',cancelled:'ابطال‌شده',replaced:'تعویض‌شده'})[s]||s}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function changeStatus(id,status){if(!status)return;try{await api(`/api/checks/${id}/status`,{method:'PATCH',body:JSON.stringify({status})});await refreshAll()}catch(e){alert(e.message)}}
+function normalizeDigits(value){return String(value).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
+$('amount').addEventListener('input',e=>{
+  const el=e.target, old=el.value, pos=el.selectionStart||0;
+  const digitsBefore=normalizeDigits(old.slice(0,pos)).replace(/[^0-9]/g,'').length;
+  const raw=normalizeDigits(old).replace(/[^0-9]/g,'');
+  const grouped=raw.replace(/\B(?=(\d{3})+(?!\d))/g,'٬');
+  const fa=grouped.replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  el.value=fa;
+  let caret=0, seen=0;
+  while(caret<fa.length && seen<digitsBefore){if(/[۰-۹]/.test(fa[caret]))seen++;caret++;}
+  el.setSelectionRange(caret,caret);
+});
+$('due').addEventListener('input',e=>{let v=normalizeDigits(e.target.value).replace(/[^0-9]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,4)+'/'+v.slice(4);if(v.length>7)v=v.slice(0,7)+'/'+v.slice(7,9);e.target.value=v;});
+function div(a,b){return Math.floor(a/b)} function mod(a,b){return a-Math.floor(a/b)*b}
+const JALALI_BREAKS=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+function jalCal(jy){let gy=jy+621,leapJ=-14,jp=JALALI_BREAKS[0],jm,jump;for(let i=1;i<JALALI_BREAKS.length;i++){jm=JALALI_BREAKS[i];jump=jm-jp;if(jy<jm)break;leapJ+=div(jump,33)*8+div(mod(jump,33),4);jp=jm;}let n=jy-jp;leapJ+=div(n,33)*8+div(mod(n,33)+3,4);if(mod(jump,33)===4&&jump-n===4)leapJ++;let leapG=div(gy,4)-div((div(gy,100)+1)*3,4)-150;let march=20+leapJ-leapG;if(jump-n<6)n=n-jump+div(jump+4,33)*33;let leap=mod(mod(n+1,33)-1,4);if(leap===-1)leap=4;return {gy,march,leap};}
+function jalaliToGregorian(value){let m=String(value).match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(!m)throw Error('تاریخ شمسی را به شکل ۱۴۰۵/۰۹/۲۵ وارد کنید');let jy=+m[1],jm=+m[2],jd=+m[3];if(jm<1||jm>12||jd<1||jd>(jm<=6?31:jm<=11?30:(jalCal(jy).leap===0?30:29)))throw Error('تاریخ شمسی معتبر نیست');let r=jalCal(jy),gy=r.gy;let march=r.march;let gDate=new Date(Date.UTC(gy,2,march));let offset=(jm<=7?(jm-1)*31:(jm-1)*30+6)+jd-1;gDate.setUTCDate(gDate.getUTCDate()+offset);return gDate.toISOString().slice(0,10);}
+function toJalali(iso){let [gy,gm,gd]=iso.split('-').map(Number);let date=new Date(Date.UTC(gy,gm-1,gd));let parts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'UTC'}).formatToParts(date);let get=t=>parts.find(p=>p.type===t)?.value||'';return `${get('year')}/${get('month')}/${get('day')}`;}
+$('checkForm').addEventListener('submit',async e=>{e.preventDefault();$('formMsg').textContent='در حال ثبت...';try{let amountDigits=normalizeDigits($('amount').value).replace(/[,٬\s]/g,'');let amount=Number(amountDigits);if(!Number.isSafeInteger(amount)||amount<=0)throw Error('مبلغ را به‌صورت عدد صحیح و بزرگ‌تر از صفر وارد کنید');let dueISO=jalaliToGregorian($('due').value);let payload={direction:$('direction').value,sayad_id:$('sayad').value,check_serial:$('checkSerial').value.trim(),amount,due_date:dueISO,bank:$('bank').value,party_name:$('party').value,customer_phone:$('customerPhone').value,issuer_name:$('issuerName').value,issuer_phone:$('issuerPhone').value,recipient_user:$('recipient').value,description:$('description').value,check_type:$('checkType').value,replaces_check_id:$('checkType').value==='replacement'?Number($('replacesCheck').value):null};await api('/api/checks',{method:'POST',body:JSON.stringify(payload)});$('checkForm').reset();toggleReplacementField();closeRegisterModal();await refreshAll();await loadReplacementOptions();if(me.role!=='operator'){await loadGuarantees();await loadReplacements()}}catch(e){$('formMsg').textContent=e.message}});
+if(token)boot();
+</script></body></html>
