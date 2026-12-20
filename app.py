@@ -738,6 +738,7 @@ def update_status(check_id: int, data: StatusIn, user=Depends(current_user)):
     if user["role"] == "operator":
         raise HTTPException(403, "اپراتور باسکول اجازه تغییر وضعیت چک را ندارد")
     con = db()
+    con.execute("BEGIN IMMEDIATE")
     old = con.execute("SELECT status,replaced_by_id,party_name,sayad_id FROM checks WHERE id=?", (check_id,)).fetchone()
     if not old:
         con.close(); raise HTTPException(404, "چک پیدا نشد")
@@ -790,6 +791,7 @@ def correct_final_status(check_id: int, data: StatusCorrectionIn, user=Depends(c
 
     con = db()
     try:
+        con.execute("BEGIN IMMEDIATE")
         chk = con.execute("SELECT id,direction,check_type,status,amount,party_name,sayad_id,replaced_by_id FROM checks WHERE id=?", (check_id,)).fetchone()
         if not chk:
             raise HTTPException(404, "چک پیدا نشد")
@@ -1020,6 +1022,7 @@ def create_account_entry(data: AccountEntryIn, user=Depends(current_user)):
             raise HTTPException(400,"برای تسویه با چک، یک چک دریافتی انتخاب کنید")
     con=db()
     try:
+        con.execute("BEGIN IMMEDIATE")
         customer=con.execute("SELECT * FROM customers WHERE id=?",(data.customer_id,)).fetchone()
         if not customer: raise HTTPException(404,"مشتری پیدا نشد")
         if data.check_id:
