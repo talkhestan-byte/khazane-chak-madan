@@ -1,6 +1,6 @@
 ﻿import os, sys, logging
 from pathlib import Path
-ROOT = Path(r"D:\KhazaneChakMadan")
+ROOT = Path(__file__).resolve().parent
 LOG_DIR = ROOT / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 logging.basicConfig(filename=LOG_DIR / "server_autostart.log", level=logging.INFO,
