@@ -247,6 +247,14 @@ PERMISSIONS = {
     "accounts.view":"مشاهده حساب مشتریان", "accounts.create":"ثبت گردش حساب", "accounts.export":"خروجی حساب‌ها",
     "reports.view":"مشاهده گزارش‌ها", "reports.export":"خروجی گزارش‌ها", "users.manage":"مدیریت کاربران و مجوزها", "audit.view":"مشاهده تاریخچه"
 }
+PERMISSION_GROUPS = {
+    "checks.": "عملیات چک‌ها",
+    "customers.": "عملیات مشتریان",
+    "accounts.": "حساب و گردش مالی",
+    "reports.": "گزارش‌ها و خروجی‌ها",
+    "users.": "مدیریت کاربران",
+    "audit.": "سوابق و امنیت"
+}
 ROLE_DEFAULTS = {
  "manager": set(PERMISSIONS),
  "accounting": {"checks.view","checks.create","checks.edit","checks.status","checks.image","customers.view","customers.edit","accounts.view","accounts.create","accounts.export","reports.view","reports.export"},
@@ -457,15 +465,15 @@ def update_user(username: str, data: UserUpdate, user=Depends(current_user)):
 @app.get("/api/admin/permissions")
 def permission_catalog(user=Depends(current_user)):
     require_permission(user, "users.manage")
-    return [{"key":k,"label":v} for k,v in PERMISSIONS.items()]
+    return [{"key":k,"label":v,"group":next((g for prefix,g in PERMISSION_GROUPS.items() if k.startswith(prefix)),"سایر")} for k,v in PERMISSIONS.items()]
 
 @app.get("/api/admin/users/{username}/permissions")
 def get_user_permissions(username: str, user=Depends(current_user)):
     require_permission(user, "users.manage")
     con=db(); row=con.execute("SELECT * FROM users WHERE username=?",(username.lower(),)).fetchone()
     if not row: con.close(); raise HTTPException(404,"کاربر پیدا نشد")
-    result=user_permissions(dict(row),con); con.close()
-    return {"permissions":result}
+    result=user_permissions(dict(row),con); role=row["role"]; con.close()
+    return {"role":role,"permissions":result}
 
 class PermissionUpdate(BaseModel):
     permissions: list[str]
@@ -479,6 +487,8 @@ def set_user_permissions(username: str, data: PermissionUpdate, user=Depends(cur
     if not target: con.close(); raise HTTPException(404,"کاربر پیدا نشد")
     if target["role"]=="manager" and "users.manage" not in data.permissions:
         con.close(); raise HTTPException(400,"مجوز مدیریت کاربران برای مدیر قابل سلب نیست")
+    if target["role"]!="manager" and "users.manage" in data.permissions:
+        con.close(); raise HTTPException(400,"مدیریت کاربران فقط برای حساب مدیر معدن قابل واگذاری است")
     defaults=ROLE_DEFAULTS.get(target["role"],set())
     con.execute("DELETE FROM user_permissions WHERE user_id=?",(target["id"],))
     for key in PERMISSIONS:
