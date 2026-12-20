@@ -9,6 +9,9 @@ _TMP = tempfile.TemporaryDirectory()
 _DB = os.path.join(_TMP.name, "legacy.sqlite3")
 os.environ["DATABASE_PATH"] = _DB
 os.environ["APP_SECRET"] = "test-secret-" + ("x" * 60)
+os.environ["INITIAL_MANAGER_PASSWORD"] = "Test-Manager-Password-123"
+os.environ["INITIAL_ACCOUNTING_PASSWORD"] = "Test-Accounting-Password-123"
+os.environ["INITIAL_SCALE_PASSWORD"] = "Test-Scale-Password-123"
 
 legacy = sqlite3.connect(_DB)
 legacy.execute("""CREATE TABLE account_entries(
@@ -38,21 +41,24 @@ import app
 
 class CheckSettlementLedgerTests(unittest.TestCase):
     def setUp(self):
-        con = app.db()
-        con.execute("DELETE FROM account_entries")
-        con.commit()
-        con.close()
+        if self._testMethodName != "test_existing_rows_are_migrated_without_deletion":
+            con = app.db()
+            con.execute("DELETE FROM account_entries")
+            con.commit()
+            con.close()
         self.user = {"username": "accounting", "display_name": "حسابداری"}
         self.now = datetime.utcnow().isoformat(timespec="seconds")
 
     def test_existing_rows_are_migrated_without_deletion(self):
         con = app.db()
         rows = con.execute("SELECT id,settlement_for_check_id,reversal_for_entry_id FROM account_entries ORDER BY id").fetchall()
-        # setUp clears the legacy rows, so verify schema migration itself here.
         columns = {row[1] for row in con.execute("PRAGMA table_info(account_entries)")}
         con.close()
         self.assertIn("settlement_for_check_id", columns)
         self.assertIn("reversal_for_entry_id", columns)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["settlement_for_check_id"], 77)
+        self.assertEqual(rows[1]["reversal_for_entry_id"], rows[0]["id"])
 
     def test_repeated_paid_return_cycles_keep_balance_correct(self):
         con = app.db()
