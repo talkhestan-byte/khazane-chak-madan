@@ -157,8 +157,8 @@ def init_db():
         credential_file = ROOT / "data" / "initial_credentials.txt"
         if not credential_file.exists():
             credential_file.write_text(
-                "گذرواژه‌های اولیه تولیدشده؛ پس از ورود و تغییر رمز، این فایل را حذف کنید.\\n" +
-                "\\n".join(generated_credentials) + "\\n",
+                "گذرواژه‌های اولیه تولیدشده؛ پس از ورود و تغییر رمز، این فایل را حذف کنید.\n" +
+                "\n".join(generated_credentials) + "\n",
                 encoding="utf-8"
             )
             try:
