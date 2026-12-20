@@ -1,5 +1,6 @@
 param(
-    [string]$InstallPath = "D:\KhazaneChakMadan"
+    [string]$InstallPath = "D:\KhazaneChakMadan",
+    [string]$DatabasePath = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,15 +34,20 @@ $Stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $BackupPath = Join-Path $InstallPath ("backups\khezaneh-before-update-" + $Stamp + ".sqlite3")
 $env:KH_INSTALL_PATH = $InstallPath
 $env:KH_BACKUP_PATH = $BackupPath
+$env:KH_DATABASE_PATH = $DatabasePath
 
 $BackupCode = @'
 import os, sqlite3
 from pathlib import Path
-from dotenv import dotenv_values
 
 root = Path(os.environ["KH_INSTALL_PATH"])
-settings = dotenv_values(root / ".env") if (root / ".env").exists() else {}
-db_value = (settings.get("DATABASE_PATH") or "data/khezaneh.db").strip()
+db_value = os.environ.get("KH_DATABASE_PATH", "").strip()
+if not db_value and (root / ".env").exists():
+    for line in (root / ".env").read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("DATABASE_PATH="):
+            db_value = line.split("=", 1)[1].strip().strip('"').strip("'")
+            break
+db_value = db_value or "data/khezaneh.db"
 db_path = Path(db_value)
 if not db_path.is_absolute():
     db_path = root / db_path
