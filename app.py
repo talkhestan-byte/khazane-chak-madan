@@ -36,7 +36,7 @@ else:
 if len(SECRET) < 32 or SECRET == "DEV_ONLY_CHANGE_THIS_SECRET":
     raise RuntimeError("APP_SECRET باید حداقل ۳۲ نویسه تصادفی باشد.")
 
-app = FastAPI(title="خزانه چک معدن", version="1.10.0")
+app = FastAPI(title="خزانه چک معدن", version="1.11.0")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 
 @app.middleware("http")
@@ -143,16 +143,26 @@ def init_db():
     if "reversal_for_entry_id" not in entry_cols:
         con.execute("ALTER TABLE account_entries ADD COLUMN reversal_for_entry_id INTEGER")
     con.execute("UPDATE account_entries SET settlement_for_check_id=check_id WHERE check_id IS NOT NULL AND entry_type='payment' AND settlement_for_check_id IS NULL")
+    # اسناد اصلاحی قدیمی که check_id نداشتند از شرح سند به چک اصلی متصل می‌شوند.
+    con.execute("""UPDATE account_entries
+        SET settlement_for_check_id=(
+            SELECT k.id FROM checks k
+            WHERE instr(account_entries.description,k.sayad_id)>0 LIMIT 1
+        )
+        WHERE settlement_for_check_id IS NULL AND check_id IS NULL AND entry_type='payment'
+          AND (description LIKE 'سند اصلاحی وصول چک %' OR description LIKE 'وصول چک دریافتی %')
+          AND EXISTS (SELECT 1 FROM checks k WHERE instr(account_entries.description,k.sayad_id)>0)""")
     con.execute("""UPDATE account_entries
         SET reversal_for_entry_id=(
             SELECT e.id FROM account_entries e
-            WHERE e.check_id=account_entries.reversal_for_check_id
-              AND e.entry_type='payment' LIMIT 1
+            WHERE e.settlement_for_check_id=account_entries.reversal_for_check_id
+              AND e.entry_type='payment' AND e.id<account_entries.id
+            ORDER BY e.id DESC LIMIT 1
         )
         WHERE reversal_for_check_id IS NOT NULL AND reversal_for_entry_id IS NULL
           AND EXISTS (SELECT 1 FROM account_entries e
-                      WHERE e.check_id=account_entries.reversal_for_check_id
-                        AND e.entry_type='payment')""")
+                      WHERE e.settlement_for_check_id=account_entries.reversal_for_check_id
+                        AND e.entry_type='payment' AND e.id<account_entries.id)""")
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_account_reversal_entry ON account_entries(reversal_for_entry_id) WHERE reversal_for_entry_id IS NOT NULL")
     con.execute("CREATE INDEX IF NOT EXISTS idx_account_settlement_check ON account_entries(settlement_for_check_id,entry_type,id)")
     # حساب‌های اولیه فقط هنگام نصب تازه ساخته می‌شوند؛ هیچ حساب/رمز موجودی بازنویسی نمی‌شود.
