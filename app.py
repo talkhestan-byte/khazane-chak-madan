@@ -136,6 +136,25 @@ def init_db():
     if "reversal_for_check_id" not in entry_cols:
         con.execute("ALTER TABLE account_entries ADD COLUMN reversal_for_check_id INTEGER")
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_account_reversal_check ON account_entries(reversal_for_check_id) WHERE reversal_for_check_id IS NOT NULL")
+    # پیوند هر سند تسویه به چک و هر سند برگشت به سند پرداخت اصلی؛ مهاجرت افزایشی و بدون حذف سوابق.
+    entry_cols = {r[1] for r in con.execute("PRAGMA table_info(account_entries)").fetchall()}
+    if "settlement_for_check_id" not in entry_cols:
+        con.execute("ALTER TABLE account_entries ADD COLUMN settlement_for_check_id INTEGER")
+    if "reversal_for_entry_id" not in entry_cols:
+        con.execute("ALTER TABLE account_entries ADD COLUMN reversal_for_entry_id INTEGER")
+    con.execute("UPDATE account_entries SET settlement_for_check_id=check_id WHERE check_id IS NOT NULL AND entry_type='payment' AND settlement_for_check_id IS NULL")
+    con.execute("""UPDATE account_entries
+        SET reversal_for_entry_id=(
+            SELECT e.id FROM account_entries e
+            WHERE e.check_id=account_entries.reversal_for_check_id
+              AND e.entry_type='payment' LIMIT 1
+        )
+        WHERE reversal_for_check_id IS NOT NULL AND reversal_for_entry_id IS NULL
+          AND EXISTS (SELECT 1 FROM account_entries e
+                      WHERE e.check_id=account_entries.reversal_for_check_id
+                        AND e.entry_type='payment')""")
+    con.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_account_reversal_entry ON account_entries(reversal_for_entry_id) WHERE reversal_for_entry_id IS NOT NULL")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_account_settlement_check ON account_entries(settlement_for_check_id,entry_type,id)")
     # حساب‌های اولیه فقط هنگام نصب تازه ساخته می‌شوند؛ هیچ حساب/رمز موجودی بازنویسی نمی‌شود.
     seed = [
         ("manager", "مدیر معدن", "manager", os.getenv("INITIAL_MANAGER_PASSWORD", "").strip()),
@@ -179,6 +198,47 @@ def log_event(con, user, action, entity_type, entity_id=None, details=""):
         VALUES(?,?,?,?,?,?,?)""", (user["username"], user["display_name"], action,
         entity_type, entity_id, json.dumps(details, ensure_ascii=False) if not isinstance(details, str) else details,
         datetime.utcnow().isoformat(timespec="seconds")))
+
+
+def active_check_settlement(con, check_id):
+    """آخرین پرداخت فعال مرتبط با چک را برمی‌گرداند؛ پرداخت برگشت‌خورده فعال محسوب نمی‌شود."""
+    return con.execute("""SELECT e.* FROM account_entries e
+        LEFT JOIN account_entries r ON r.reversal_for_entry_id=e.id
+        WHERE e.settlement_for_check_id=? AND e.entry_type='payment' AND r.id IS NULL
+        ORDER BY e.id DESC LIMIT 1""", (check_id,)).fetchone()
+
+
+def add_check_settlement(con, check_id, customer_id, amount, description, user, now):
+    """در هر لحظه فقط یک تسویه فعال برای چک ثبت می‌کند؛ سوابق قبلی حفظ می‌شوند."""
+    active = active_check_settlement(con, check_id)
+    if active:
+        return None
+    legacy = con.execute("SELECT id FROM account_entries WHERE check_id=?", (check_id,)).fetchone()
+    linked_check_id = None if legacy else check_id
+    cur = con.execute("""INSERT INTO account_entries
+        (customer_id,entry_type,amount,payment_method,check_id,description,entry_date,created_by,created_at,settlement_for_check_id)
+        VALUES(?,'payment',?,'check',?,?,?,?,?,?)""",
+        (customer_id, amount, linked_check_id, description, date.today().isoformat(), user["username"], now, check_id))
+    return cur
+
+
+def reverse_active_check_settlement(con, check_id, check_sayad_id, user, now, reason=""):
+    """تسویه فعال را با سند بدهکار مستقل و قابل تکرار خنثی می‌کند."""
+    payment = active_check_settlement(con, check_id)
+    if not payment:
+        return None
+    # ستون قدیمی فقط برای سازگاری با سوابق قبلی نگه داشته می‌شود؛ یکتایی جدید بر مبنای سند پرداخت است.
+    legacy_reversal = con.execute("SELECT id FROM account_entries WHERE reversal_for_check_id=?", (check_id,)).fetchone()
+    legacy_check_link = None if legacy_reversal else check_id
+    detail = f"برگشت تسویه چک {check_sayad_id}؛ بدهی مجدداً برقرار شد"
+    if reason:
+        detail += f"؛ دلیل: {reason}"
+    cur = con.execute("""INSERT INTO account_entries
+        (customer_id,entry_type,amount,payment_method,description,entry_date,created_by,created_at,reversal_for_check_id,reversal_for_entry_id)
+        VALUES(?,'charge',?,'',?,?,?,?,?,?)""",
+        (payment["customer_id"], payment["amount"], detail, date.today().isoformat(),
+         user["username"], now, legacy_check_link, payment["id"]))
+    return cur
 
 PERMISSIONS = {
     "checks.view":"مشاهده چک‌ها", "checks.create":"ثبت چک", "checks.edit":"ویرایش چک",
@@ -670,35 +730,26 @@ def update_status(check_id: int, data: StatusIn, user=Depends(current_user)):
                       (data.status, now, check_id))
     # وصول چک دریافتی: مبلغ به‌صورت خودکار به‌عنوان پرداخت مشتری در گردش حساب ثبت می‌شود.
     # شناسه یکتای check_id مانع ثبت دوباره یک چک در گردش حساب است.
-    if (data.status == "paid" and old["status"] != "paid"):
+    if data.status == "paid" and old["status"] != "paid":
         chk = con.execute("SELECT id,direction,check_type,amount,party_name,status FROM checks WHERE id=?", (check_id,)).fetchone()
         if chk["direction"] == "incoming" and chk["check_type"] == "normal":
             customer = con.execute("SELECT id FROM customers WHERE name=?", (chk["party_name"].strip(),)).fetchone()
             if not customer:
-                # سازگاری با پرونده‌های قدیمی: در صورت نبود پرونده، آن را بدون حذف داده‌ای ایجاد می‌کنیم.
                 now_customer = datetime.utcnow().isoformat(timespec="seconds")
                 con.execute("INSERT OR IGNORE INTO customers(name,phone,created_at,updated_at) VALUES(?,?,?,?)",
                             (chk["party_name"].strip(), "", now_customer, now_customer))
                 customer = con.execute("SELECT id FROM customers WHERE name=?", (chk["party_name"].strip(),)).fetchone()
-            exists = con.execute("SELECT id FROM account_entries WHERE check_id=?", (check_id,)).fetchone()
-            if not exists:
-                entry = con.execute("""INSERT INTO account_entries
-                    (customer_id,entry_type,amount,payment_method,check_id,description,entry_date,created_by,created_at)
-                    VALUES(?,'payment',?,'check',?,?,?,?,?)""",
-                    (customer["id"], chk["amount"], check_id,
-                     f"وصول چک دریافتی {old['sayad_id']}", date.today().isoformat(), user["username"], now))
+            entry = add_check_settlement(con, check_id, customer["id"], chk["amount"],
+                f"وصول چک دریافتی {old['sayad_id']}", user, now)
+            if entry:
                 log_event(con, user, "ثبت خودکار وصول چک در گردش حساب مشتری", "account_entry", entry.lastrowid,
                           {"مشتری": chk["party_name"], "شناسه چک": old["sayad_id"], "مبلغ": chk["amount"]})
-    # اگر چکی که قبلاً به‌عنوان تسویه ثبت شده برگشت یا باطل شود، بدهی مشتری دوباره برقرار می‌شود.
+    # برگشت هر تسویه فعال با شناسه همان سند پرداخت انجام می‌شود؛ برگشت‌های بعدی نیز مستقل‌اند.
     if data.status in ("returned", "cancelled") and old["status"] not in ("returned", "cancelled"):
-        settlement=con.execute("SELECT customer_id,amount FROM account_entries WHERE check_id=?",(check_id,)).fetchone()
-        if settlement:
-            exists=con.execute("SELECT id FROM account_entries WHERE reversal_for_check_id=?",(check_id,)).fetchone()
-            if not exists:
-                now=datetime.utcnow().isoformat(timespec="seconds")
-                cur=con.execute("""INSERT INTO account_entries(customer_id,entry_type,amount,payment_method,description,entry_date,created_by,created_at,reversal_for_check_id)
-                    VALUES(?,'charge',?,'',?,?,?,?,?)""",(settlement["customer_id"],settlement["amount"],f"برگشت تسویه چک {old['sayad_id']}؛ بدهی مجدداً برقرار شد",date.today().isoformat(),user["username"],now,check_id))
-                log_event(con,user,"برگشت خودکار تسویه چک","account_entry",cur.lastrowid,{"شناسه چک":old["sayad_id"],"مبلغ بدهی مجدد":settlement["amount"]})
+        reversal = reverse_active_check_settlement(con, check_id, old["sayad_id"], user, now)
+        if reversal:
+            log_event(con, user, "برگشت خودکار تسویه چک", "account_entry", reversal.lastrowid,
+                      {"شناسه چک": old["sayad_id"], "مبلغ بدهی مجدد": reversal.lastrowid})
     log_event(con, user, "تغییر وضعیت چک", "check", check_id, {"قبل": old["status"], "بعد": data.status})
     con.commit(); con.close()
     return {"message":"وضعیت به‌روزرسانی شد"}
@@ -731,32 +782,24 @@ def correct_final_status(check_id: int, data: StatusCorrectionIn, user=Depends(c
 
         now = datetime.utcnow().isoformat(timespec="seconds")
         today = date.today().isoformat()
-        original_payment = con.execute("SELECT * FROM account_entries WHERE check_id=?", (check_id,)).fetchone()
-        reversal = con.execute("SELECT id FROM account_entries WHERE reversal_for_check_id=?", (check_id,)).fetchone()
+        # با هر رفت‌وبرگشت وضعیت، فقط تسویه فعال همان چک معکوس یا دوباره ایجاد می‌شود.
+        if chk["status"] == "paid" and data.status != "paid":
+            reversal_entry = reverse_active_check_settlement(con, check_id, chk["sayad_id"], user, now, reason)
+            if reversal_entry:
+                log_event(con, user, "ثبت سند اصلاحی معکوس وصول چک", "account_entry", reversal_entry.lastrowid,
+                          {"شناسه چک": chk["sayad_id"], "دلیل": reason, "مبلغ": reversal_entry.lastrowid})
 
-        # اگر چک از وصول‌شده به وضعیت غیر وصولی برود، پرداخت قبلی با یک بدهکار اصلاحی خنثی می‌شود.
-        if chk["status"] == "paid" and data.status != "paid" and original_payment and not reversal:
-            cur = con.execute("""INSERT INTO account_entries
-                (customer_id,entry_type,amount,payment_method,description,entry_date,created_by,created_at,reversal_for_check_id)
-                VALUES(?,'charge',?,'',?,?,?,?,?)""",
-                (original_payment["customer_id"], original_payment["amount"],
-                 f"سند اصلاحی معکوس وصول چک {chk['sayad_id']}؛ دلیل: {reason}", today, user["username"], now, check_id))
-            log_event(con, user, "ثبت سند اصلاحی معکوس وصول چک", "account_entry", cur.lastrowid,
-                      {"شناسه چک": chk["sayad_id"], "دلیل": reason, "مبلغ": original_payment["amount"]})
-
-        # اگر چک دوباره به وصول‌شده اصلاح شود، یک پرداخت اصلاحی جدید ثبت می‌شود؛ سابقه قبلی دست‌نخورده می‌ماند.
         if data.status == "paid" and chk["status"] != "paid" and chk["direction"] == "incoming" and chk["check_type"] == "normal":
             customer = con.execute("SELECT id FROM customers WHERE name=?", (chk["party_name"].strip(),)).fetchone()
             if not customer:
                 con.execute("INSERT OR IGNORE INTO customers(name,phone,created_at,updated_at) VALUES(?,?,?,?)",
                             (chk["party_name"].strip(), "", now, now))
                 customer = con.execute("SELECT id FROM customers WHERE name=?", (chk["party_name"].strip(),)).fetchone()
-            cur = con.execute("""INSERT INTO account_entries
-                (customer_id,entry_type,amount,payment_method,check_id,description,entry_date,created_by,created_at)
-                VALUES(?,'payment',?,'check',NULL,?,?,?,?)""",
-                (customer["id"], chk["amount"], f"سند اصلاحی وصول چک {chk['sayad_id']}؛ دلیل: {reason}", today, user["username"], now))
-            log_event(con, user, "ثبت سند اصلاحی وصول چک", "account_entry", cur.lastrowid,
-                      {"مشتری": chk["party_name"], "شناسه چک": chk["sayad_id"], "دلیل": reason, "مبلغ": chk["amount"]})
+            payment_entry = add_check_settlement(con, check_id, customer["id"], chk["amount"],
+                f"سند اصلاحی وصول چک {chk['sayad_id']}؛ دلیل: {reason}", user, now)
+            if payment_entry:
+                log_event(con, user, "ثبت سند اصلاحی وصول چک", "account_entry", payment_entry.lastrowid,
+                          {"مشتری": chk["party_name"], "شناسه چک": chk["sayad_id"], "دلیل": reason, "مبلغ": chk["amount"]})
 
         con.execute("UPDATE checks SET status=?,updated_at=? WHERE id=?", (data.status, now, check_id))
         log_event(con, user, "اصلاح وضعیت نهایی چک", "check", check_id,
@@ -969,8 +1012,8 @@ def create_account_entry(data: AccountEntryIn, user=Depends(current_user)):
             if chk["amount"]!=data.amount:
                 raise HTTPException(400,"مبلغ تسویه باید با مبلغ چک انتخاب‌شده برابر باشد")
         now=datetime.utcnow().isoformat(timespec="seconds")
-        cur=con.execute("""INSERT INTO account_entries(customer_id,entry_type,amount,payment_method,check_id,description,entry_date,created_by,created_at)
-            VALUES(?,?,?,?,?,?,?,?,?)""",(data.customer_id,data.entry_type,data.amount,method,data.check_id,data.description.strip(),entry_date,user["username"],now))
+        cur=con.execute("""INSERT INTO account_entries(customer_id,entry_type,amount,payment_method,check_id,description,entry_date,created_by,created_at,settlement_for_check_id)
+            VALUES(?,?,?,?,?,?,?,?,?,?)""",(data.customer_id,data.entry_type,data.amount,method,data.check_id,data.description.strip(),entry_date,user["username"],now,data.check_id if data.entry_type=="payment" and data.check_id else None))
         eid=cur.lastrowid
         log_event(con,user,"ثبت گردش حساب مشتری","account_entry",eid,{"مشتری":customer["name"],"نوع":data.entry_type,"مبلغ":data.amount,"روش":method,"شناسه چک":data.check_id})
         con.commit()
