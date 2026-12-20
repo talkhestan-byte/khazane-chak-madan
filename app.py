@@ -749,7 +749,7 @@ def update_status(check_id: int, data: StatusIn, user=Depends(current_user)):
         reversal = reverse_active_check_settlement(con, check_id, old["sayad_id"], user, now)
         if reversal:
             log_event(con, user, "برگشت خودکار تسویه چک", "account_entry", reversal.lastrowid,
-                      {"شناسه چک": old["sayad_id"], "مبلغ بدهی مجدد": reversal.lastrowid})
+                      {"شناسه چک": old["sayad_id"], "مبلغ بدهی مجدد": con.execute("SELECT amount FROM account_entries WHERE id=?", (reversal.lastrowid,)).fetchone()["amount"]})
     log_event(con, user, "تغییر وضعیت چک", "check", check_id, {"قبل": old["status"], "بعد": data.status})
     con.commit(); con.close()
     return {"message":"وضعیت به‌روزرسانی شد"}
@@ -787,7 +787,7 @@ def correct_final_status(check_id: int, data: StatusCorrectionIn, user=Depends(c
             reversal_entry = reverse_active_check_settlement(con, check_id, chk["sayad_id"], user, now, reason)
             if reversal_entry:
                 log_event(con, user, "ثبت سند اصلاحی معکوس وصول چک", "account_entry", reversal_entry.lastrowid,
-                          {"شناسه چک": chk["sayad_id"], "دلیل": reason, "مبلغ": reversal_entry.lastrowid})
+                          {"شناسه چک": chk["sayad_id"], "دلیل": reason, "مبلغ": con.execute("SELECT amount FROM account_entries WHERE id=?", (reversal_entry.lastrowid,)).fetchone()["amount"]})
 
         if data.status == "paid" and chk["status"] != "paid" and chk["direction"] == "incoming" and chk["check_type"] == "normal":
             customer = con.execute("SELECT id FROM customers WHERE name=?", (chk["party_name"].strip(),)).fetchone()
