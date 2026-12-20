@@ -41,7 +41,7 @@ import app
 
 class CheckSettlementLedgerTests(unittest.TestCase):
     def setUp(self):
-        if self._testMethodName != "test_existing_rows_are_migrated_without_deletion":
+        if self._testMethodName != "test_00_existing_rows_are_migrated_without_deletion":
             con = app.db()
             con.execute("DELETE FROM account_entries")
             con.commit()
@@ -49,7 +49,7 @@ class CheckSettlementLedgerTests(unittest.TestCase):
         self.user = {"username": "accounting", "display_name": "حسابداری"}
         self.now = datetime.utcnow().isoformat(timespec="seconds")
 
-    def test_existing_rows_are_migrated_without_deletion(self):
+    def test_00_existing_rows_are_migrated_without_deletion(self):
         con = app.db()
         rows = con.execute("SELECT id,settlement_for_check_id,reversal_for_entry_id FROM account_entries ORDER BY id").fetchall()
         columns = {row[1] for row in con.execute("PRAGMA table_info(account_entries)")}
