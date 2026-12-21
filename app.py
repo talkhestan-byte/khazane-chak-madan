@@ -592,8 +592,7 @@ def list_checks(q: str = "", direction: str = "", status: str = "", user=Depends
         sql += " AND direction=?"; args.append(direction)
     if status:
         sql += " AND status=?"; args.append(status)
-    if user["role"] == "operator":
-        sql += " AND created_by=?"; args.append(user["username"])
+    # اپراتور باسکول باید فهرست کامل چک‌ها را ببیند؛ دسترسی مالی همچنان جداگانه محدود است.
     sql += " ORDER BY due_date ASC, id DESC"
     con = db(); rows = con.execute(sql,args).fetchall(); con.close()
     return [dict(r) for r in rows]
@@ -610,10 +609,8 @@ def list_customers(user=Depends(current_user)):
         COALESCE(SUM(CASE WHEN k.direction='outgoing' THEN k.amount ELSE 0 END),0) AS outgoing_amount
         FROM customers c LEFT JOIN checks k ON k.party_name=c.name
             AND k.check_type='normal' AND k.status<>'replaced'
-            AND (? <> 'operator' OR k.created_by=?)
-        WHERE (? <> 'operator' OR EXISTS (SELECT 1 FROM checks own WHERE own.party_name=c.name AND own.created_by=?))
         GROUP BY c.id ORDER BY c.name COLLATE NOCASE""",
-        (date.today().isoformat(), user["role"], user["username"], user["role"], user["username"])).fetchall()
+        (date.today().isoformat(),)).fetchall()
     result=[]
     for r in rows:
         x=dict(r)
