@@ -335,6 +335,7 @@ class CheckIn(BaseModel):
     recipient_user: str
     description: str = ""
     check_type: str = "normal"  # normal | guarantee | replacement
+    status: str = "registered"
     replaces_check_id: Optional[int] = None
 
 class StatusIn(BaseModel):
@@ -535,6 +536,8 @@ def create_check(data: CheckIn, user=Depends(current_user)):
         if data.check_type != "normal": raise HTTPException(403,"اپراتور مجاز به ثبت چک ضمانتی یا جایگزین نیست")
     if data.check_type not in ("normal","guarantee","replacement"):
         raise HTTPException(400,"نوع ثبت چک نامعتبر است")
+    if data.status not in ("registered","unregistered"):
+        raise HTTPException(400,"وضعیت اولیه چک نامعتبر است")
     party_name = (data.party_name or "").strip()
     recipient_user = (data.recipient_user or "").strip().lower()
     if not party_name:
@@ -563,8 +566,8 @@ def create_check(data: CheckIn, user=Depends(current_user)):
                 raise HTTPException(400,"طرف معامله چک جایگزین باید با چک قبلی یکسان باشد")
         con.execute("INSERT OR IGNORE INTO customers(name,phone,created_at,updated_at) VALUES(?,?,?,?)",(data.party_name.strip(),data.customer_phone.strip(),now,now))
         if data.customer_phone.strip(): con.execute("UPDATE customers SET phone=?,updated_at=? WHERE name=? AND (phone='' OR phone IS NULL)",(data.customer_phone.strip(),now,party_name))
-        cur=con.execute("""INSERT INTO checks(direction,sayad_id,check_serial,amount,due_date,bank,party_name,recipient_user,description,created_by,created_at,updated_at,check_type,replaces_check_id,issuer_name,issuer_phone,customer_phone)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",(data.direction,sayad_id,data.check_serial.strip(),data.amount,data.due_date,data.bank.strip(),party_name,recipient_user,data.description.strip(),user["username"],now,now,"normal" if data.check_type=="replacement" else data.check_type,data.replaces_check_id,data.issuer_name.strip(),data.issuer_phone.strip(),data.customer_phone.strip()))
+        cur=con.execute("""INSERT INTO checks(direction,sayad_id,check_serial,amount,due_date,bank,party_name,recipient_user,description,created_by,created_at,updated_at,check_type,replaces_check_id,issuer_name,issuer_phone,customer_phone,status)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",(data.direction,sayad_id,data.check_serial.strip(),data.amount,data.due_date,data.bank.strip(),party_name,recipient_user,data.description.strip(),user["username"],now,now,"normal" if data.check_type=="replacement" else data.check_type,data.replaces_check_id,data.issuer_name.strip(),data.issuer_phone.strip(),data.customer_phone.strip(),data.status))
         check_id=cur.lastrowid
         if old:
             con.execute("UPDATE checks SET status='replaced',replaced_by_id=?,updated_at=? WHERE id=?",(check_id,now,old["id"]))
@@ -732,7 +735,7 @@ async def upload_image(check_id: int, file: UploadFile = File(...), user=Depends
 @app.patch("/api/checks/{check_id}/status")
 def update_status(check_id: int, data: StatusIn, user=Depends(current_user)):
     require_permission(user, "checks.status")
-    allowed = {"registered","held","endorsed","deposited","paid","returned","cancelled"}
+    allowed = {"unregistered","registered","held","endorsed","deposited","paid","returned","cancelled"}
     if data.status not in allowed:
         raise HTTPException(400, "وضعیت نامعتبر است")
     if user["role"] == "operator":
@@ -744,11 +747,15 @@ def update_status(check_id: int, data: StatusIn, user=Depends(current_user)):
         con.close(); raise HTTPException(404, "چک پیدا نشد")
     if old["status"] == "replaced" or old["replaced_by_id"]:
         con.close(); raise HTTPException(409, "چک تعویض‌شده قابل تغییر وضعیت نیست")
-    if old["status"] in ("paid", "returned", "cancelled") and data.status != old["status"]:
-        con.close(); raise HTTPException(409, "وضعیت نهایی چک قابل بازگشت یا تغییر نیست؛ برای اصلاح، گردش اصلاحی ثبت کنید")
     now = datetime.utcnow().isoformat(timespec="seconds")
     cur = con.execute("UPDATE checks SET status=?,updated_at=? WHERE id=?",
                       (data.status, now, check_id))
+    # اگر چک از وضعیت وصول‌شده خارج شود، سند تسویه فعال به‌صورت اصلاحی معکوس می‌شود.
+    if old["status"] == "paid" and data.status != "paid":
+        reversal = reverse_active_check_settlement(con, check_id, old["sayad_id"], user, now, "تغییر وضعیت چک")
+        if reversal:
+            log_event(con, user, "برگشت خودکار تسویه پس از تغییر وضعیت چک", "account_entry", reversal.lastrowid,
+                      {"شناسه چک": old["sayad_id"], "وضعیت جدید": data.status})
     # وصول چک دریافتی: مبلغ به‌صورت خودکار به‌عنوان پرداخت مشتری در گردش حساب ثبت می‌شود.
     # شناسه یکتای check_id مانع ثبت دوباره یک چک در گردش حساب است.
     if data.status == "paid" and old["status"] != "paid":
@@ -782,7 +789,7 @@ def correct_final_status(check_id: int, data: StatusCorrectionIn, user=Depends(c
     require_permission(user, "checks.status")
     if user["role"] not in ("manager", "accounting"):
         raise HTTPException(403, "اصلاح وضعیت نهایی فقط برای مدیر و حسابداری مجاز است")
-    allowed = {"registered", "held", "endorsed", "deposited", "paid", "returned", "cancelled"}
+    allowed = {"unregistered", "registered", "held", "endorsed", "deposited", "paid", "returned", "cancelled"}
     if data.status not in allowed:
         raise HTTPException(400, "وضعیت مقصد نامعتبر است")
     reason = data.reason.strip()
