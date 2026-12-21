@@ -5,8 +5,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $SourcePath = $PSScriptRoot
-$ExpectedAppBlob = "1f0153b1744c365c9763a84da8ec6c2e0298dc60"
-$ExpectedUiBlob = "d093e5dc8e6eafad2ba6a223629bdc1fa1a41835"
+$ExpectedAppBlob = "9c139a1ab6f09b54fb0ab3adaa1beff4dab75cc9"
+$ExpectedUiBlob = "d303bafe68aebbbc90001dbf66b16aa3e6dfd7ce"
 
 $InstalledApp = Join-Path $InstallPath "app.py"
 $InstalledUi = Join-Path $InstallPath "static\index.html"
