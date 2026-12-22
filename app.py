@@ -58,6 +58,39 @@ def normalize_digits(value: str) -> str:
     table = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
     return value.translate(table)
 
+def gregorian_to_jalali(value: str) -> str:
+    """Convert an ISO Gregorian date (YYYY-MM-DD) to a zero-padded Jalali date."""
+    try:
+        d = date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return value
+    gy, gm, gd = d.year, d.month, d.day
+    month_days = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+    if gy > 1600:
+        jy = 979
+        gy -= 1600
+    else:
+        jy = 0
+        gy -= 621
+    gy2 = gy + 1 if gm > 2 else gy
+    days = (365 * gy + (gy2 + 3) // 4 - (gy2 + 99) // 100
+            + (gy2 + 399) // 400 - 80 + gd + month_days[gm - 1])
+    jy += 33 * (days // 12053)
+    days %= 12053
+    jy += 4 * (days // 1461)
+    days %= 1461
+    if days > 365:
+        jy += (days - 1) // 365
+        days = (days - 1) % 365
+    if days < 186:
+        jm = 1 + days // 31
+        jd = 1 + days % 31
+    else:
+        jm = 7 + (days - 186) // 30
+        jd = 1 + (days - 186) % 30
+    return f"{jy:04d}/{jm:02d}/{jd:02d}"
+
+
 def validate_sayad_id(value: str) -> str:
     value = normalize_digits((value or "").strip())
     if not value.isdigit() or len(value) != 16:
@@ -985,7 +1018,7 @@ def export_account_statement_xlsx(customer_id: int, from_date: str = "", to_date
     rows=[x for x in all_rows if (not from_date or x["entry_date"]>=from_date) and (not to_date or x["entry_date"]<=to_date)]
     wb=Workbook(); ws=wb.active; ws.title="گردش حساب"; ws.sheet_view.rightToLeft=True
     ws.append(["صورت‌حساب مشتری"]); ws.append(["نام مشتری",customer["name"],"تلفن",customer["phone"] or ""])
-    ws.append(["از تاریخ",from_date or "ابتدای سوابق","تا تاریخ",to_date or "انتهای سوابق"])
+    ws.append(["از تاریخ",gregorian_to_jalali(from_date) if from_date else "ابتدای سوابق","تا تاریخ",gregorian_to_jalali(to_date) if to_date else "انتهای سوابق"])
     ws.append(["مانده اول دوره",opening,"واحد", "ریال"]); ws.append([])
     ws.append(["ردیف","تاریخ","بدهکار","بستانکار","مانده تجمعی","روش دریافت","شناسه چک","شرح","ثبت‌کننده"])
     bal=opening; charges=payments=0
@@ -994,7 +1027,7 @@ def export_account_statement_xlsx(customer_id: int, from_date: str = "", to_date
         debit=int(e["amount"]) if e["entry_type"]=="charge" else 0
         credit=int(e["amount"]) if e["entry_type"]=="payment" else 0
         charges+=debit; payments+=credit; bal+=debit-credit
-        ws.append([i,e["entry_date"],debit,credit,bal,"فروش/بدهی" if debit else methods.get(e["payment_method"],""),e.get("sayad_id") or "",e.get("description") or "",e.get("display_name") or e.get("created_by") or ""])
+        ws.append([i,gregorian_to_jalali(e["entry_date"]),debit,credit,bal,"فروش/بدهی" if debit else methods.get(e["payment_method"],""),e.get("sayad_id") or "",e.get("description") or "",e.get("display_name") or e.get("created_by") or ""])
     ws.append([]); ws.append(["جمع بدهکار",charges,"جمع بستانکار",payments,"مانده پایان دوره",bal])
     for cell in ws[1]: cell.font=Font(bold=True,color="FFFFFF",size=14); cell.fill=PatternFill("solid",fgColor="17394A")
     for cell in ws[6]: cell.font=Font(bold=True,color="FFFFFF"); cell.fill=PatternFill("solid",fgColor="176B87")
@@ -1140,7 +1173,7 @@ def export_report_xlsx(from_date: str = "", to_date: str = "", payment_status: s
     rows=_report_checks(con,where,args); con.close()
     wb=Workbook(); ws=wb.active; ws.title="گزارش چک‌ها"; ws.sheet_view.rightToLeft=True
     ws.append(["گزارش خزانه چک معدن"])
-    ws.append(["بازه سررسید", from_date or "ابتدای سوابق", to_date or "انتهای سوابق"])
+    ws.append(["بازه سررسید", gregorian_to_jalali(from_date) if from_date else "ابتدای سوابق", gregorian_to_jalali(to_date) if to_date else "انتهای سوابق"])
     ws.append(["تعداد چک", len(rows), "مجموع مبلغ (ریال)", sum(int(r["amount"]) for r in rows)])
     ws.append([])
     headers=["ردیف","نوع چک","شناسه صیادی","شماره سریال چک","مبلغ (ریال)","تاریخ سررسید","بانک","طرف معامله","دریافت‌کننده","وضعیت","ثبت‌کننده","توضیحات"]
@@ -1148,7 +1181,7 @@ def export_report_xlsx(from_date: str = "", to_date: str = "", payment_status: s
     direction_fa={"incoming":"دریافتی","outgoing":"پرداختی"}
     status_fa={"registered":"ثبت‌شده","held":"نزد صندوق","endorsed":"منتقل‌شده","deposited":"واگذار به بانک","paid":"وصول/پرداخت‌شده","returned":"برگشتی","cancelled":"ابطال‌شده"}
     for i,r in enumerate(rows,1):
-        ws.append([i,direction_fa.get(r["direction"],r["direction"]),r["sayad_id"],r["check_serial"],int(r["amount"]),r["due_date"],r["bank"],r["party_name"],r["recipient_user"],status_fa.get(r["status"],r["status"]),r["created_by"],r["description"]])
+        ws.append([i,direction_fa.get(r["direction"],r["direction"]),r["sayad_id"],r["check_serial"],int(r["amount"]),gregorian_to_jalali(r["due_date"]),r["bank"],r["party_name"],r["recipient_user"],status_fa.get(r["status"],r["status"]),r["created_by"],r["description"]])
     for cell in ws[1]: cell.font=Font(name="Arial",bold=True,size=14,color="FFFFFF"); cell.fill=PatternFill("solid",fgColor="17394A")
     for cell in ws[5]: cell.font=Font(bold=True,color="FFFFFF"); cell.fill=PatternFill("solid",fgColor="176B87"); cell.alignment=Alignment(horizontal="center")
     for row in ws.iter_rows(min_row=1):
