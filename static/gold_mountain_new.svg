@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="435" viewBox="0 0 1250 435">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2=".18" y2="1"><stop stop-color="#fff5a8"/><stop offset=".18" stop-color="#ffcf39"/><stop offset=".42" stop-color="#a95c00"/><stop offset=".63" stop-color="#ffe56b"/><stop offset=".82" stop-color="#b66a00"/><stop offset="1" stop-color="#4d2600"/></linearGradient>
+ <linearGradient id="ridge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff8b6"/><stop offset=".35" stop-color="#eaa51b"/><stop offset=".7" stop-color="#7c3d00"/><stop offset="1" stop-color="#ffd84d"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#fff7c0" stop-opacity=".85"/><stop offset="1" stop-color="#ffc42a" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1250" height="435" fill="#030303"/>
+<ellipse cx="625" cy="275" rx="520" ry="115" fill="url(#shine)" opacity=".28"/>
+<g filter="url(#glow)" stroke="#ffca37" stroke-width="2" stroke-linejoin="round">
+ <path fill="url(#gold)" d="M12 302 104 244 157 258 238 177 296 220 371 145 432 191 510 90 552 139 625 12 695 112 751 79 817 174 875 142 949 220 1018 181 1092 250 1150 229 1238 302Z"/>
+ <path fill="url(#ridge)" d="m104 244 134-67-40 77 98-34-79 82-105 0Z"/>
+ <path fill="url(#ridge)" d="m296 220 75-75 61 46-31 16 70 30-113 65-121-17Z"/>
+ <path fill="url(#ridge)" d="m432 191 78-101 42 49-33 23 74 40-84 95-123 5Z"/>
+ <path fill="url(#gold)" d="m552 139 73-127 70 100-42 17 89 47-79 100-133-33Z"/>
+ <path fill="url(#ridge)" d="m695 112 56-33 66 95-54-10 91 74-102 44-88-89Z"/>
+ <path fill="url(#gold)" d="m817 174 58-32 74 78-48 18 98 62-122 5-95-55Z"/>
+ <path fill="url(#ridge)" d="m1018 181 74 69 58-21 88 73-151 0-98-60Z"/>
+</g>
+<g fill="none" stroke="#fff0a0" stroke-opacity=".72" stroke-width="3">
+ <path d="m238 177 58 43 75-75 61 46 78-101 42 49 73-127 70 100 56-33 66 95 58-32 74 78 57-39"/>
+ <path d="m510 90 30 88 85-65 70 100 56-55 66 74M371 145l-22 81 82-35m-193-14 8 81m511-84-5 92"/>
+</g>
+<path d="M15 303H1235" stroke="#ffce49" stroke-width="2" opacity=".8"/>
+<text x="625" y="382" text-anchor="middle" fill="url(#gold)" stroke="#6b3b00" stroke-width="1.2" paint-order="stroke" font-family="Vazirmatn,Tahoma,sans-serif" font-size="54" font-weight="800">تعاونی و معدنی زرین ماسه</text>
+</svg>
