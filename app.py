@@ -315,7 +315,7 @@ def user_permissions(user, con=None):
     for x in saved:
         if x["allowed"]: result.add(x["permission_key"])
         else: result.discard(x["permission_key"])
-    if row["role"] == "manager": result.add("users.manage")
+    if row["role"] == "manager": result.update(PERMISSIONS)
     if own: con.close()
     return sorted(result)
 
