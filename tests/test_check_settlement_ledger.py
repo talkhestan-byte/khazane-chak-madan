@@ -132,6 +132,9 @@ class CheckSettlementLedgerTests(unittest.TestCase):
         groups = {item["group"] for item in catalog}
         self.assertIn("عملیات چک‌ها", groups)
         self.assertIn("حساب و گردش مالی", groups)
+        self.assertIn("accounts.view", app.user_permissions(manager))
+        accounting = {"username": "accounting", "display_name": "حسابداری", "role": "accounting"}
+        self.assertIn("accounts.view", app.user_permissions(accounting))
         with self.assertRaises(app.HTTPException) as raised:
             app.set_user_permissions(
                 "accounting",
