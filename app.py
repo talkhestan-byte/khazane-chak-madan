@@ -633,6 +633,18 @@ def list_checks(q: str = "", direction: str = "", status: str = "", user=Depends
     con = db(); rows = con.execute(sql,args).fetchall(); con.close()
     return [dict(r) for r in rows]
 
+@app.get("/api/check-search/customers")
+def search_check_customers(user=Depends(current_user)):
+    require_permission(user, "checks.view")
+    con = db()
+    rows = con.execute("""SELECT name FROM customers
+        UNION SELECT DISTINCT party_name AS name FROM checks
+        WHERE party_name IS NOT NULL AND TRIM(party_name)<>''
+        ORDER BY name COLLATE NOCASE""").fetchall()
+    con.close()
+    return [r["name"] for r in rows if r["name"]]
+
+
 @app.get("/api/check-search")
 def search_checks(q: str = "", customer: str = "", payment_status: str = "all",
                   from_date: str = "", to_date: str = "", user=Depends(current_user)):
@@ -653,12 +665,13 @@ def search_checks(q: str = "", customer: str = "", payment_status: str = "all",
     term = q.strip()
     if term:
         digit_map = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-        normalized = term.translate(digit_map).replace(",", "").replace("٬", "").replace("،", "").replace(" ", "")
-        like = f"%{term}%"
+        normalized = term.translate(digit_map)
+        amount_normalized = normalized.replace(",", "").replace("٬", "").replace("،", "").replace(" ", "")
+        like = f"%{normalized}%"
         sql += """ AND (sayad_id LIKE ? OR check_serial LIKE ? OR party_name LIKE ?
                   OR issuer_name LIKE ? OR bank LIKE ? OR description LIKE ?
                   OR CAST(amount AS TEXT) LIKE ?)"""
-        args.extend([like, like, like, like, like, like, f"%{normalized}%"])
+        args.extend([like, like, like, like, like, like, f"%{amount_normalized}%"])
     if customer:
         sql += " AND party_name LIKE ?"; args.append(f"%{customer}%")
     if payment_status == "paid":
