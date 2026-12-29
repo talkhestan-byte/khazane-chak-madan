@@ -664,7 +664,8 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
     digit_map = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
     def norm(value):
         value = str(value or "").translate(digit_map).strip().lower()
-        return value.replace("ي", "ی").replace("ك", "ک")
+        value = value.replace("ي", "ی").replace("ك", "ک").replace("ۀ", "ه").replace("ة", "ه")
+        return "".join(value.split()).replace("\u200c", "")
     def compact(value):
         return "".join(ch for ch in norm(value) if ch.isalnum())
 
@@ -679,8 +680,12 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
     matches = []
     for row in rows:
         x = dict(row)
-        if customer and norm(x.get("party_name")) != norm(customer):
-            continue
+        # نام مشتری ممکن است با فاصله، نیم‌فاصله یا شکل عربی/فارسی حروف ذخیره شده باشد.
+        if customer:
+            selected_customer = norm(customer)
+            stored_customer = norm(x.get("party_name"))
+            if not selected_customer or selected_customer not in stored_customer:
+                continue
         if payment_status == "paid" and x.get("status") != "paid":
             continue
         if payment_status == "unpaid" and x.get("status") == "paid":
