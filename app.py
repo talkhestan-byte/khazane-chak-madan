@@ -633,6 +633,48 @@ def list_checks(q: str = "", direction: str = "", status: str = "", user=Depends
     con = db(); rows = con.execute(sql,args).fetchall(); con.close()
     return [dict(r) for r in rows]
 
+@app.get("/api/check-search")
+def search_checks(q: str = "", customer: str = "", payment_status: str = "all",
+                  from_date: str = "", to_date: str = "", user=Depends(current_user)):
+    """جست‌وجوی چندمعیاره چک‌ها بر اساس مشخصات، مشتری، وصول و بازه سررسید."""
+    require_permission(user, "checks.view")
+    for value, label in ((from_date, "از تاریخ"), (to_date, "تا تاریخ")):
+        if value:
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                raise HTTPException(400, f"{label} نامعتبر است؛ تاریخ باید میلادی ISO باشد")
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(400, "تاریخ شروع نباید بعد از تاریخ پایان باشد")
+    if payment_status not in ("all", "paid", "unpaid"):
+        raise HTTPException(400, "فیلتر وضعیت وصول نامعتبر است")
+    sql = """SELECT * FROM checks WHERE check_type='normal' AND status<>'replaced'"""
+    args = []
+    term = q.strip()
+    if term:
+        like = f"%{term}%"
+        amount_term = term.replace(",", "").replace("٬", "").replace("،", "")
+        sql += """ AND (sayad_id LIKE ? OR check_serial LIKE ? OR party_name LIKE ?
+                  OR issuer_name LIKE ? OR bank LIKE ? OR description LIKE ?
+                  OR CAST(amount AS TEXT) LIKE ?)"""
+        args.extend([like, like, like, like, like, like, f"%{amount_term}%"])
+    if customer:
+        sql += " AND party_name=?"; args.append(customer)
+    if payment_status == "paid":
+        sql += " AND status='paid'"
+    elif payment_status == "unpaid":
+        sql += " AND status<>'paid'"
+    if from_date:
+        sql += " AND due_date>=?"; args.append(from_date)
+    if to_date:
+        sql += " AND due_date<=?"; args.append(to_date)
+    sql += " ORDER BY due_date DESC,id DESC"
+    con = db()
+    rows = con.execute(sql, args).fetchall()
+    con.close()
+    return [dict(r) for r in rows]
+
+
 @app.get("/api/customers")
 def list_customers(user=Depends(current_user)):
     require_permission(user, "customers.view")
