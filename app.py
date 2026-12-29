@@ -683,10 +683,16 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
         # نام مشتری ممکن است با فاصله، نیم‌فاصله یا شکل عربی/فارسی حروف ذخیره شده باشد.
         if customer:
             selected_customer = compact(customer)
-            stored_customer = compact(x.get("party_name"))
-            # مشتری انتخابی باید با نام طرف معامله تطبیق داشته باشد؛
-            # فاصله، نیم‌فاصله و شکل حروف در compact نادیده گرفته می‌شوند.
-            if not selected_customer or selected_customer not in stored_customer:
+            # بعضی سوابق قدیمی نام شرکت را در فیلدهای دیگر مشخصات طرف ثبت کرده‌اند.
+            # فیلتر مشتری باید همان دامنه جست‌وجوی متنی را پوشش دهد تا انتخاب از فهرست
+            # مشتریان با جست‌وجوی دستی نتیجه متفاوتی نداشته باشد.
+            customer_fields = (
+                x.get("party_name"), x.get("issuer_name"), x.get("description"),
+                x.get("recipient_user")
+            )
+            if not selected_customer or not any(
+                selected_customer in compact(value) for value in customer_fields
+            ):
                 continue
         if payment_status == "paid" and x.get("status") != "paid":
             continue
@@ -729,7 +735,6 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
 
 
 @app.get("/api/check-search")
-@app.get("/api/check-search/live")
 def search_checks(q: str = "", customer: str = "", payment_status: str = "all",
                   from_date: str = "", to_date: str = "", user=Depends(current_user)):
     require_permission(user, "checks.view")
