@@ -1114,8 +1114,8 @@ def _report_scope(user, from_date: str = "", to_date: str = "", payment_status: 
 
 
 def _report_checks(con, where, args):
-    return con.execute("""SELECT id,direction,sayad_id,check_serial,amount,due_date,bank,party_name,
-        recipient_user,description,status,created_by,created_at,check_type,replaces_check_id,replaced_by_id
+    return con.execute("""SELECT id,direction,sayad_id,check_serial,amount,due_date,received_date,bank,party_name,
+        issuer_name,issuer_phone,customer_phone,recipient_user,description,status,created_by,created_at,check_type,replaces_check_id,replaced_by_id
         FROM checks""" + where + " ORDER BY due_date,id", args).fetchall()
 
 
@@ -1179,19 +1179,19 @@ def export_report_xlsx(from_date: str = "", to_date: str = "", payment_status: s
     ws.append(["بازه سررسید", gregorian_to_jalali(from_date) if from_date else "ابتدای سوابق", gregorian_to_jalali(to_date) if to_date else "انتهای سوابق"])
     ws.append(["تعداد چک", len(rows), "مجموع مبلغ (ریال)", sum(int(r["amount"]) for r in rows)])
     ws.append([])
-    headers=["ردیف","نوع چک","شناسه صیادی","شماره سریال چک","مبلغ (ریال)","تاریخ سررسید","بانک","طرف معامله","دریافت‌کننده","وضعیت","ثبت‌کننده","توضیحات"]
+    headers=["ردیف","نوع چک","شناسه صیادی","شماره سریال چک","مبلغ (ریال)","تاریخ سررسید","تاریخ دریافت چک","بانک","طرف معامله / تحویل‌دهنده","صادرکننده چک","موبایل صادرکننده","موبایل تحویل‌دهنده","دریافت‌کننده","وضعیت","ثبت‌کننده","توضیحات"]
     ws.append(headers)
     direction_fa={"incoming":"دریافتی","outgoing":"پرداختی"}
     status_fa={"registered":"ثبت‌شده","held":"نزد صندوق","endorsed":"منتقل‌شده","deposited":"واگذار به بانک","paid":"وصول/پرداخت‌شده","returned":"برگشتی","cancelled":"ابطال‌شده"}
     for i,r in enumerate(rows,1):
-        ws.append([i,direction_fa.get(r["direction"],r["direction"]),r["sayad_id"],r["check_serial"],int(r["amount"]),gregorian_to_jalali(r["due_date"]),r["bank"],r["party_name"],r["recipient_user"],status_fa.get(r["status"],r["status"]),r["created_by"],r["description"]])
+        ws.append([i,direction_fa.get(r["direction"],r["direction"]),r["sayad_id"],r["check_serial"],int(r["amount"]),gregorian_to_jalali(r["due_date"]),gregorian_to_jalali(r["received_date"]) if r["received_date"] else "",r["bank"],r["party_name"],r["issuer_name"],r["issuer_phone"],r["customer_phone"],r["recipient_user"],status_fa.get(r["status"],r["status"]),r["created_by"],r["description"]])
     for cell in ws[1]: cell.font=Font(name="Arial",bold=True,size=14,color="FFFFFF"); cell.fill=PatternFill("solid",fgColor="17394A")
     for cell in ws[5]: cell.font=Font(bold=True,color="FFFFFF"); cell.fill=PatternFill("solid",fgColor="176B87"); cell.alignment=Alignment(horizontal="center")
     for row in ws.iter_rows(min_row=1):
         for cell in row: cell.alignment=Alignment(horizontal="right",vertical="center")
-    widths=[8,15,22,20,20,16,20,24,20,20,18,40]
+    widths=[8,15,22,20,20,16,16,20,24,22,18,18,20,20,18,40]
     for idx,width in enumerate(widths,1): ws.column_dimensions[get_column_letter(idx)].width=width
-    ws.freeze_panes="A6"; ws.auto_filter.ref=f"A5:K{ws.max_row}"
+    ws.freeze_panes="A6"; ws.auto_filter.ref=f"A5:P{ws.max_row}"
     out=io.BytesIO(); wb.save(out); out.seek(0)
     filename="khazaneh_checks_report.xlsx"
     return StreamingResponse(out,media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
