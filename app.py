@@ -682,8 +682,10 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
         x = dict(row)
         # نام مشتری ممکن است با فاصله، نیم‌فاصله یا شکل عربی/فارسی حروف ذخیره شده باشد.
         if customer:
-            selected_customer = norm(customer)
-            stored_customer = norm(x.get("party_name"))
+            selected_customer = compact(customer)
+            stored_customer = compact(x.get("party_name"))
+            # مشتری انتخابی باید با نام طرف معامله تطبیق داشته باشد؛
+            # فاصله، نیم‌فاصله و شکل حروف در compact نادیده گرفته می‌شوند.
             if not selected_customer or selected_customer not in stored_customer:
                 continue
         if payment_status == "paid" and x.get("status") != "paid":
