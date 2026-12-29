@@ -597,8 +597,11 @@ let checkSearchTimer=null,checkSearchSequence=0;
 async function loadCheckSearch(){
  const seq=++checkSearchSequence;
  try{
-  const p=new URLSearchParams(),q=$('checkSearchQuery').value.trim(),customer=$('checkSearchCustomer').value,status=$('checkSearchStatus').value,from=$('checkSearchFrom').value.trim(),to=$('checkSearchTo').value.trim();
-  if(q)p.set('q',q);if(customer)p.set('customer',customer);p.set('payment_status',status);
+  const p=new URLSearchParams(),q=$('checkSearchQuery').value.trim(),customer=$('checkSearchCustomer').value.trim(),status=$('checkSearchStatus').value,from=$('checkSearchFrom').value.trim(),to=$('checkSearchTo').value.trim();
+  // اگر کادر جست‌وجو خالی است، نام انتخاب‌شده از فهرست مشتریان را عیناً
+  // به‌عنوان عبارت جست‌وجوی زنده بفرست؛ این همان مسیری است که جست‌وجوی دستی استفاده می‌کند.
+  const effectiveQuery=q||customer;
+  if(effectiveQuery)p.set('q',effectiveQuery);p.set('payment_status',status);
   if(from)p.set('from_date',jalaliToGregorian(normalizeDigits(from)));
   if(to)p.set('to_date',jalaliToGregorian(normalizeDigits(to)));
   if(!q&&!customer&&status==='all'&&!from&&!to){$('checkSearchRows').innerHTML='<tr><td colspan="11">برای مشاهده، مشخصات چک را وارد کنید.</td></tr>';$('checkSearchMsg').textContent='';return;}
