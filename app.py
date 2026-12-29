@@ -645,6 +645,80 @@ def search_check_customers(user=Depends(current_user)):
     return [r["name"] for r in rows if r["name"]]
 
 
+@app.get("/api/check-search/live")
+def live_check_search(q: str = "", customer: str = "", payment_status: str = "all",
+                     from_date: str = "", to_date: str = "", user=Depends(current_user)):
+    """جست‌وجوی زنده و رتبه‌بندی نتایج بر اساس میزان تطبیق."""
+    require_permission(user, "checks.view")
+    if payment_status not in ("all", "paid", "unpaid"):
+        raise HTTPException(400, "فیلتر وضعیت وصول نامعتبر است")
+    for value, label in ((from_date, "از تاریخ"), (to_date, "تا تاریخ")):
+        if value:
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                raise HTTPException(400, f"{label} نامعتبر است")
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(400, "تاریخ شروع نباید بعد از تاریخ پایان باشد")
+
+    digit_map = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    def norm(value):
+        value = str(value or "").translate(digit_map).strip().lower()
+        return value.replace("ي", "ی").replace("ك", "ک")
+    def compact(value):
+        return "".join(ch for ch in norm(value) if ch.isalnum())
+
+    term = norm(q)
+    key = compact(term)
+    if not key:
+        return []
+    con = db()
+    rows = con.execute("SELECT * FROM checks WHERE status<>'replaced'").fetchall()
+    con.close()
+    matches = []
+    for row in rows:
+        x = dict(row)
+        if customer and norm(x.get("party_name")) != norm(customer):
+            continue
+        if payment_status == "paid" and x.get("status") != "paid":
+            continue
+        if payment_status == "unpaid" and x.get("status") == "paid":
+            continue
+        due = x.get("due_date") or ""
+        if from_date and due < from_date:
+            continue
+        if to_date and due > to_date:
+            continue
+        fields = [
+            ("sayad_id", compact(x.get("sayad_id"))),
+            ("check_serial", compact(x.get("check_serial"))),
+            ("amount", compact(x.get("amount"))),
+            ("party_name", compact(x.get("party_name"))),
+            ("issuer_name", compact(x.get("issuer_name"))),
+            ("bank", compact(x.get("bank"))),
+            ("description", compact(x.get("description"))),
+            ("issuer_phone", compact(x.get("issuer_phone"))),
+            ("customer_phone", compact(x.get("customer_phone"))),
+        ]
+        score = 0
+        for field, value in fields:
+            if not value or key not in value:
+                continue
+            if value == key:
+                score = max(score, 100 if field in ("sayad_id", "check_serial", "amount") else 95)
+            elif value.startswith(key):
+                score = max(score, 85 if field in ("sayad_id", "check_serial", "amount") else 75)
+            else:
+                score = max(score, 65 if field in ("sayad_id", "check_serial", "amount") else 55)
+        if score:
+            x["_match_score"] = score
+            matches.append(x)
+    matches.sort(key=lambda x: (-x["_match_score"], x.get("due_date") or "", -int(x.get("id") or 0)))
+    for x in matches:
+        x.pop("_match_score", None)
+    return matches[:100]
+
+
 @app.get("/api/check-search")
 def search_checks(q: str = "", customer: str = "", payment_status: str = "all",
                   from_date: str = "", to_date: str = "", user=Depends(current_user)):
