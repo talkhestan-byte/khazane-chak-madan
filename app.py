@@ -648,18 +648,19 @@ def search_checks(q: str = "", customer: str = "", payment_status: str = "all",
         raise HTTPException(400, "تاریخ شروع نباید بعد از تاریخ پایان باشد")
     if payment_status not in ("all", "paid", "unpaid"):
         raise HTTPException(400, "فیلتر وضعیت وصول نامعتبر است")
-    sql = """SELECT * FROM checks WHERE check_type='normal' AND status<>'replaced'"""
+    sql = """SELECT * FROM checks WHERE status<>'replaced'"""
     args = []
     term = q.strip()
     if term:
+        digit_map = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+        normalized = term.translate(digit_map).replace(",", "").replace("٬", "").replace("،", "").replace(" ", "")
         like = f"%{term}%"
-        amount_term = term.replace(",", "").replace("٬", "").replace("،", "")
         sql += """ AND (sayad_id LIKE ? OR check_serial LIKE ? OR party_name LIKE ?
                   OR issuer_name LIKE ? OR bank LIKE ? OR description LIKE ?
                   OR CAST(amount AS TEXT) LIKE ?)"""
-        args.extend([like, like, like, like, like, like, f"%{amount_term}%"])
+        args.extend([like, like, like, like, like, like, f"%{normalized}%"])
     if customer:
-        sql += " AND party_name=?"; args.append(customer)
+        sql += " AND party_name LIKE ?"; args.append(f"%{customer}%")
     if payment_status == "paid":
         sql += " AND status='paid'"
     elif payment_status == "unpaid":
