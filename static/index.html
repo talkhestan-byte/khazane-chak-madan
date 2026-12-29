@@ -593,7 +593,7 @@ async function loadAudit(){if(!token||!me||me.role!=='manager')return;try{let li
 
 async function loadCheckSearchCustomers(){try{const list=await api('/api/check-search/customers');const el=$('checkSearchCustomer');const current=el.value;el.innerHTML='<option value="">همه مشتریان</option>'+list.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');if([...el.options].some(o=>o.value===current))el.value=current;}catch(e){$('checkSearchMsg').textContent=e.message;}}
 let checkSearchTimer=null,checkSearchSequence=0;
-let checkSearchTimer=null,checkSearchSequence=0;
+
 async function loadCheckSearch(){
  const seq=++checkSearchSequence;
  try{
