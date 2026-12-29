@@ -610,7 +610,9 @@ async function loadCheckSearch(){
 }
 function scheduleLiveCheckSearch(){clearTimeout(checkSearchTimer);checkSearchTimer=setTimeout(loadCheckSearch,180);}
 $('checkSearchQuery').addEventListener('input',scheduleLiveCheckSearch);
-['checkSearchCustomer','checkSearchStatus','checkSearchFrom','checkSearchTo'].forEach(id=>$(id).addEventListener('change',scheduleLiveCheckSearch));
+// با تغییر هر فیلتر، حتی وقتی کادر جست‌وجوی مشخصات چک خالی است، فوراً نتایج را تازه کن.
+$('checkSearchCustomer').addEventListener('change',loadCheckSearch);
+['checkSearchStatus','checkSearchFrom','checkSearchTo'].forEach(id=>$(id).addEventListener('change',scheduleLiveCheckSearch));
 function clearCheckSearch(){checkSearchSequence++;clearTimeout(checkSearchTimer);$('checkSearchQuery').value='';$('checkSearchCustomer').value='';$('checkSearchStatus').value='all';$('checkSearchFrom').value='';$('checkSearchTo').value='';$('checkSearchRows').innerHTML='<tr><td colspan="11">برای مشاهده، مشخصات چک را وارد کنید.</td></tr>';$('checkSearchMsg').textContent='';}
 function reportDateParams(){let from=$('reportFrom').value.trim(),to=$('reportTo').value.trim(),paymentStatus=$('reportPaymentStatus')?.value||'all';let p=new URLSearchParams();if(from)p.set('from_date',jalaliToGregorian(normalizeDigits(from)));if(to)p.set('to_date',jalaliToGregorian(normalizeDigits(to)));p.set('payment_status',paymentStatus);return {query:p.toString(),from,to,paymentStatus};}
 function clearReportDates(){$('reportFrom').value='';$('reportTo').value='';loadReports();}
