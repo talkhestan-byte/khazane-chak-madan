@@ -138,7 +138,7 @@ def init_db():
         UNIQUE(sayad_id))""")
     # مهاجرت افزایشی؛ اطلاعات موجود حفظ می‌شوند.
     cols = {r[1] for r in con.execute("PRAGMA table_info(checks)").fetchall()}
-    for col in ("issuer_name", "issuer_phone", "customer_phone"):
+    for col in ("issuer_name", "issuer_phone", "customer_phone", "received_date"):
         if col not in cols:
             con.execute(f"ALTER TABLE checks ADD COLUMN {col} TEXT NOT NULL DEFAULT ''")
     cols = {r[1] for r in con.execute("PRAGMA table_info(checks)").fetchall()}
@@ -360,6 +360,7 @@ class CheckIn(BaseModel):
     check_serial: str = Field(default="", max_length=100)
     amount: int = Field(gt=0)
     due_date: str
+    received_date: str
     bank: str = ""
     party_name: str
     issuer_name: str = ""
@@ -585,6 +586,8 @@ def create_check(data: CheckIn, user=Depends(current_user)):
         raise HTTPException(400,"برای چک جایگزین باید چک قبلی انتخاب شود")
     try: date.fromisoformat(data.due_date)
     except ValueError: raise HTTPException(400,"تاریخ سررسید نامعتبر است")
+    try: date.fromisoformat(data.received_date)
+    except (TypeError, ValueError): raise HTTPException(400,"تاریخ دریافت چک نامعتبر است")
     now=datetime.utcnow().isoformat(timespec="seconds"); con=db()
     try:
         old=None
@@ -599,8 +602,8 @@ def create_check(data: CheckIn, user=Depends(current_user)):
                 raise HTTPException(400,"طرف معامله چک جایگزین باید با چک قبلی یکسان باشد")
         con.execute("INSERT OR IGNORE INTO customers(name,phone,created_at,updated_at) VALUES(?,?,?,?)",(data.party_name.strip(),data.customer_phone.strip(),now,now))
         if data.customer_phone.strip(): con.execute("UPDATE customers SET phone=?,updated_at=? WHERE name=? AND (phone='' OR phone IS NULL)",(data.customer_phone.strip(),now,party_name))
-        cur=con.execute("""INSERT INTO checks(direction,sayad_id,check_serial,amount,due_date,bank,party_name,recipient_user,description,created_by,created_at,updated_at,check_type,replaces_check_id,issuer_name,issuer_phone,customer_phone,status)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",(data.direction,sayad_id,data.check_serial.strip(),data.amount,data.due_date,data.bank.strip(),party_name,recipient_user,data.description.strip(),user["username"],now,now,"normal" if data.check_type=="replacement" else data.check_type,data.replaces_check_id,data.issuer_name.strip(),data.issuer_phone.strip(),data.customer_phone.strip(),data.status))
+        cur=con.execute("""INSERT INTO checks(direction,sayad_id,check_serial,amount,due_date,bank,party_name,recipient_user,description,created_by,created_at,updated_at,check_type,replaces_check_id,issuer_name,issuer_phone,customer_phone,status,received_date)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",(data.direction,sayad_id,data.check_serial.strip(),data.amount,data.due_date,data.bank.strip(),party_name,recipient_user,data.description.strip(),user["username"],now,now,"normal" if data.check_type=="replacement" else data.check_type,data.replaces_check_id,data.issuer_name.strip(),data.issuer_phone.strip(),data.customer_phone.strip(),data.status,data.received_date))
         check_id=cur.lastrowid
         if old:
             con.execute("UPDATE checks SET status='replaced',replaced_by_id=?,updated_at=? WHERE id=?",(check_id,now,old["id"]))
