@@ -670,7 +670,8 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
 
     term = norm(q)
     key = compact(term)
-    if not key:
+    # وقتی عبارت جست‌وجو خالی است، فیلتر مشتری به‌تنهایی باید نتایج را برگرداند.
+    if not key and not customer and payment_status == "all" and not from_date and not to_date:
         return []
     con = db()
     rows = con.execute("SELECT * FROM checks WHERE status<>'replaced'").fetchall()
@@ -700,16 +701,17 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
             ("issuer_phone", compact(x.get("issuer_phone"))),
             ("customer_phone", compact(x.get("customer_phone"))),
         ]
-        score = 0
-        for field, value in fields:
-            if not value or key not in value:
-                continue
-            if value == key:
-                score = max(score, 100 if field in ("sayad_id", "check_serial", "amount") else 95)
-            elif value.startswith(key):
-                score = max(score, 85 if field in ("sayad_id", "check_serial", "amount") else 75)
-            else:
-                score = max(score, 65 if field in ("sayad_id", "check_serial", "amount") else 55)
+        score = 1 if not key else 0
+        if key:
+            for field, value in fields:
+                if not value or key not in value:
+                    continue
+                if value == key:
+                    score = max(score, 100 if field in ("sayad_id", "check_serial", "amount") else 95)
+                elif value.startswith(key):
+                    score = max(score, 85 if field in ("sayad_id", "check_serial", "amount") else 75)
+                else:
+                    score = max(score, 65 if field in ("sayad_id", "check_serial", "amount") else 55)
         if score:
             x["_match_score"] = score
             matches.append(x)
