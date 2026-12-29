@@ -720,47 +720,62 @@ def live_check_search(q: str = "", customer: str = "", payment_status: str = "al
 
 
 @app.get("/api/check-search")
+@app.get("/api/check-search/live")
 def search_checks(q: str = "", customer: str = "", payment_status: str = "all",
                   from_date: str = "", to_date: str = "", user=Depends(current_user)):
-    """جست‌وجوی چندمعیاره چک‌ها بر اساس مشخصات، مشتری، وصول و بازه سررسید."""
     require_permission(user, "checks.view")
     for value, label in ((from_date, "از تاریخ"), (to_date, "تا تاریخ")):
         if value:
-            try:
-                date.fromisoformat(value)
-            except ValueError:
-                raise HTTPException(400, f"{label} نامعتبر است؛ تاریخ باید میلادی ISO باشد")
+            try: date.fromisoformat(value)
+            except ValueError: raise HTTPException(400, f"{label} نامعتبر است")
     if from_date and to_date and from_date > to_date:
-        raise HTTPException(400, "تاریخ شروع نباید بعد از تاریخ پایان باشد")
+        raise HTTPException(400, "تاریخ شروع نباید بعد از پایان باشد")
     if payment_status not in ("all", "paid", "unpaid"):
-        raise HTTPException(400, "فیلتر وضعیت وصول نامعتبر است")
-    sql = """SELECT * FROM checks WHERE status<>'replaced'"""
-    args = []
-    term = q.strip()
-    if term:
-        digit_map = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-        normalized = term.translate(digit_map)
-        amount_normalized = normalized.replace(",", "").replace("٬", "").replace("،", "").replace(" ", "")
-        like = f"%{normalized}%"
-        sql += """ AND (sayad_id LIKE ? OR check_serial LIKE ? OR party_name LIKE ?
-                  OR issuer_name LIKE ? OR bank LIKE ? OR description LIKE ?
-                  OR CAST(amount AS TEXT) LIKE ?)"""
-        args.extend([like, like, like, like, like, like, f"%{amount_normalized}%"])
-    if customer:
-        sql += " AND party_name LIKE ?"; args.append(f"%{customer}%")
-    if payment_status == "paid":
-        sql += " AND status='paid'"
-    elif payment_status == "unpaid":
-        sql += " AND status<>'paid'"
-    if from_date:
-        sql += " AND due_date>=?"; args.append(from_date)
-    if to_date:
-        sql += " AND due_date<=?"; args.append(to_date)
-    sql += " ORDER BY due_date DESC,id DESC"
-    con = db()
-    rows = con.execute(sql, args).fetchall()
+        raise HTTPException(400, "وضعیت وصول نامعتبر است")
+    def digits(v):
+        table=str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789")
+        return "".join(ch for ch in str(v or "").translate(table) if ch.isdigit())
+    term=q.strip()
+    td=digits(term)
+    tt=term.translate(str.maketrans("ي","ی")).translate(str.maketrans("ك","ک")).casefold()
+    sql="SELECT * FROM checks WHERE 1=1"
+    args=[]
+    fields=["sayad_id","check_serial","party_name","issuer_name","bank","description"]
+    clauses=[]
+    if tt:
+        clauses += [f"LOWER(COALESCE(CAST({f} AS TEXT),'')) LIKE ?" for f in fields]
+        args += [f"%{tt}%"]*len(fields)
+    if td:
+        numeric=["sayad_id","check_serial","amount","issuer_phone","customer_phone"]
+        clauses += [f"REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(CAST({f} AS TEXT),''),',',''),'٬',''),'،',''),' ','') LIKE ?" for f in numeric]
+        args += [f"%{td}%"]*len(numeric)
+    if clauses: sql+=" AND ("+" OR ".join(clauses)+")"
+    if customer: sql+=" AND party_name LIKE ?"; args.append("%"+customer+"%")
+    if payment_status=="paid": sql+=" AND status='paid'"
+    elif payment_status=="unpaid": sql+=" AND status<>'paid'"
+    if from_date: sql+=" AND due_date>=?"; args.append(from_date)
+    if to_date: sql+=" AND due_date<=?"; args.append(to_date)
+    con=db()
+    rows=[dict(r) for r in con.execute(sql,args).fetchall()]
     con.close()
-    return [dict(r) for r in rows]
+    if tt or td:
+        def rank(r):
+            vals=[digits(r.get("sayad_id")),digits(r.get("check_serial")),digits(r.get("amount")),digits(r.get("issuer_phone")),digits(r.get("customer_phone"))]
+            score=999
+            if td:
+                for i,v in enumerate(vals):
+                    if v==td: score=min(score,i)
+                    elif v.startswith(td): score=min(score,10+i)
+                    elif td in v: score=min(score,20+i)
+            texts=[str(r.get(f) or "").casefold() for f in fields]
+            if tt:
+                for i,v in enumerate(texts):
+                    if v==tt: score=min(score,30+i)
+                    elif v.startswith(tt): score=min(score,40+i)
+                    elif tt in v: score=min(score,50+i)
+            return score
+        rows.sort(key=rank)
+    return rows
 
 
 @app.get("/api/customers")
